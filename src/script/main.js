@@ -7,7 +7,7 @@
  */
 
 {
-    PageDisplay.setTitle('《我的世界》 3D 图腾生成').setIcon('/favicon.ico').setGraph({ facebook: { title: '《我的世界》3D 图腾生成', type: 'website', description: 'Creating your own totem resource pack with player skin or picture in Minecraft', image: 'https://i.imgur.com/oGv0nbN.jpeg', url: 'https://3dtotem.azqaq.top' }, twitter: { card: 'summary_large_image', title: '《我的世界》3D 图腾生成', description: 'Creating your own totem resource pack with player skin or picture in Minecraft', image: 'https://i.imgur.com/oGv0nbN.jpeg', url: 'https://3dtotem.azqaq.top' } }).importCSS('./src/style/main.css')
+    PageDisplay.setTitle('《我的世界》 3D 图腾生成').setIcon('/favicon.ico').setGraph({ facebook: { title: '《我的世界》3D 图腾生成', type: 'website', description: 'Creating your own totem resource pack with player skin or picture in Minecraft', image: 'https://i.imgur.com/oGv0nbN.jpeg', url: 'https://www.mcneko.com/tools/3dtotem' }, twitter: { card: 'summary_large_image', title: '《我的世界》3D 图腾生成', description: 'Creating your own totem resource pack with player skin or picture in Minecraft', image: 'https://i.imgur.com/oGv0nbN.jpeg', url: 'https://www.mcneko.com/tools/3dtotem' } }).importCSS('./src/style/main.css')
 }
 
 const skinOptions = {
@@ -174,7 +174,7 @@ const skinEditor = Dialog.setup(GetElement.id('skinEditorDialog'),
         mousemove: e => {
             if (!data.onShowDialog) return;
             const [deltaX, deltaY] = [ offsetCurrent.x - e.offsetX, offsetCurrent.y - e.offsetY ]
-            offsetCurrent = { x: e.offsetX ?? offsetCurrent.x, y: e.offsetY ?? offsetCurrent.y };
+            offsetCurrent = { x: typeof e.offsetX === 'number' ? e.offsetX : offsetCurrent.x, y: typeof e.offsetY === 'number' ? e.offsetY : offsetCurrent.y };
             if (isDragging && !isFirstTick) {
                 renderer.setCSS({
                     transform: `translateX(calc(-50% + ${rendererWidth -= deltaX}px))translateY(calc(-50% + ${rendererHeight -= deltaY}px))`
@@ -311,7 +311,8 @@ const pasteImagePixel = (editImageArray, copyImageArray, editImgWidth, imgWidth,
 }
 
 const onSkinImported = (data, name) => {
-    const fTyp = name.match(/\.[^/.]+$/g)[0]?.toLowerCase()
+    const match = name.match(/\.[^/.]+$/g);
+    const fTyp = match && match[0] ? match[0].toLowerCase() : '';
     if (fTyp === '.png') ImageHandle.getImageData(data, (imageData, size) => {
         if ([64, 128].includes(size.width) && [64, 128].includes(size.height)) {
             const isSize64 = size.width === 64;
@@ -409,6 +410,8 @@ new CreateNode(GetElement.id('download')).setEvent({
     click: () => {
         if (Object.keys(skinData).length === 0) alert('请先上传一张皮肤展开图再进行下载');
         else {
+            // 未填写包名时，默认使用第一个皮肤的名字作为包名
+            const packname = skinOptions.packname === 'Pack name...' ? `${skinData[Object.keys(skinData)[0]].name}-3D图腾` : skinOptions.packname;
             const uuid = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
             multiFetch({
                 bedrockSrc: {
@@ -424,8 +427,8 @@ new CreateNode(GetElement.id('download')).setEvent({
                                     }
                                 )
                             }
-                            data.header.name = skinOptions.packname;
-                            data.header.uuid = "$$$$$$$$-$$$$-$$$$-$$$$-$$$$$$$$$$$$".replaceAll(/\$/g, () => Math.floor(Math.random() * 16).toString(16));
+                            data.header.name = packname;
+                            data.header.uuid = "$$$$$$$$-$$$$-$$$$-$$$$-$$$$$$$$$$$$".replace(/\$/g, () => Math.floor(Math.random() * 16).toString(16));
                             return JSON.stringify(data);
                         },
                         animations: {
@@ -503,7 +506,11 @@ new CreateNode(GetElement.id('download')).setEvent({
                     },
                     'pack_icon.png': [ skinData[Object.keys(skinData)[0]].texture ],
                     subpacks
-                }).download(`${skinOptions.packname}.mcpack`);
+                }).generateAsync().then(blob => {
+                    // 手机浏览器不认识 .mcpack 扩展名时会按 blob 的 MIME(application/zip) 自动追加 .zip
+                    // 改为 application/octet-stream 让浏览器保留原始文件名
+                    HTML.downloadFile(new Blob([blob], { type: 'application/octet-stream' }), `${packname}.mcpack`);
+                });
             })
         }
     }

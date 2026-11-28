@@ -10,8 +10,8 @@ const updateSkinCounter = () => {
     const counter = $('skinCounter');
     if (counter) {
         counter.textContent = skinAmount === 0
-            ? '没有皮肤被上传！'
-            : `${skinAmount} 张皮肤展开图已被上传！`;
+            ? t('skinCounterNone')
+            : t('skinCounter', { count: skinAmount });
     }
     // 空状态占位：有皮肤时隐藏（删除到 0 张时恢复显示）
     const empty = $('skinEmpty');
@@ -43,24 +43,27 @@ const addSkin = (data, texture, name, isSmallHand, isSize64, skinID = randomSkin
     item.className = 'skin-items';
     item.setAttribute('skinID', skinID);
     item.innerHTML = `
-        <img id="skinPreview" draggable="false" src="${data}" alt="${name}">
-        <input id="skinName" type="text" class="skinName" value="${name}" placeholder="Your skin name">
+        <canvas id="skinPreview" width="96" height="96" aria-label="${name}"></canvas>
+        <input id="skinName" type="text" class="skinName" value="${name}" placeholder="皮肤名称" data-i18n-placeholder="skinNamePlaceholder">
         <div class="skin-option-section">
-            <mdui-card class="handTypeCard" clickable variant="filled" id="big_hand">粗手臂</mdui-card>
-            <mdui-card class="handTypeCard" clickable variant="filled" id="small_hand">细手臂</mdui-card>
-            <button type="button" class="removeTotem squareButton" id="remove" title="删除皮肤">
-                <mdui-icon name="delete--rounded"></mdui-icon>
+            <div class="option-group">
+                <mdui-card class="handTypeCard" clickable variant="filled" id="big_hand"><span data-i18n="bigHand">粗手臂</span></mdui-card>
+                <mdui-card class="handTypeCard" clickable variant="filled" id="small_hand"><span data-i18n="smallHand">细手臂</span></mdui-card>
+            </div>
+            <button type="button" class="removeTotem squareButton" id="remove">
+                <mdui-tooltip content="删除皮肤" data-i18n-content="removeSkin"><span class="material-symbols-outlined">delete</span></mdui-tooltip>
             </button>
         </div>
     `;
 
     const entry = skinData[skinID];
+    const previewCanvas = item.querySelector('#skinPreview');
     const nameInput = item.querySelector('#skinName');
     const bigHand = item.querySelector('#big_hand');
     const smallHandBtn = item.querySelector('#small_hand');
 
     // 手臂类型：单选切换，同时重算图腾贴图（皮肤包导入的条目没有原始像素，无法重建）
-    // 注意：预览图 #skinPreview 始终显示原始皮肤展开图，不随手臂类型变化（与原版一致）
+    // 预览画布显示的是按当前手臂类型渲染的 3D 模型，不再是平面展开图
     const applyHandType = async (smallHand) => {
         entry.smallHand = smallHand;
         bigHand.classList.toggle('handTypeCardActive', !smallHand);
@@ -68,6 +71,7 @@ const addSkin = (data, texture, name, isSmallHand, isSize64, skinID = randomSkin
         if (entry.rawImageData) {
             entry.texture = await buildTotemTexture(entry.rawImageData, entry.skinSize, smallHand);
         }
+        renderTotemPreview(previewCanvas, entry);
     };
     bigHand.addEventListener('click', () => applyHandType(false));
     smallHandBtn.addEventListener('click', () => applyHandType(true));
@@ -84,6 +88,7 @@ const addSkin = (data, texture, name, isSmallHand, isSize64, skinID = randomSkin
         item.style.overflow = 'hidden';
         item.style.opacity = '0';
         item.style.height = '0px';
+        item.style.minHeight = '0px';
         item.style.padding = '0px';
         item.style.margin = '0px';
         setTimeout(() => item.remove(), 300);
@@ -92,4 +97,10 @@ const addSkin = (data, texture, name, isSmallHand, isSize64, skinID = randomSkin
     // 打开编辑器（skin-editor.js 的 openSkinEditor；入口按钮已按需求移除）
 
     container.appendChild(item);
+    // 列表项是动态生成的：接入 i18n 绑定，切语言时无需重建列表即可刷新文案
+    if (window.i18n) i18n.bindStaticText(item);
 };
+
+// 计数 chip 由 JS 维护，切语言后重新渲染。注意别和静态 data-i18n 绑定混用，
+// 否则语言切换时会被重置成「没有皮肤」。
+if (window.i18n) i18n.onLanguageChange(updateSkinCounter);

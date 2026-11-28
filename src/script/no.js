@@ -33,10 +33,15 @@ ImportFile.setup(
         if (name.match(/[a-z]+$/i)[0] === 'plist') {
             const plistData = XML.plistParse(atob(data.split(',')[1])).frames;
             imageFrame = {};
-            for (const key of Object.keys(plistData)) imageFrame[key] = {
-                    textureRect: plistData[key].aliases?.textureRect?.match(/\d+/g).map(Number) ?? plistData[key].textureRect.match(/\d+/g).map(Number),
-                    textureRotated: (plistData[key].aliases?.textureRotated ?? plistData[key].textureRotated) === 'true',
-                }
+            for (const key of Object.keys(plistData)) {
+                const frame = plistData[key];
+                const aliases = frame.aliases || {};
+                const rect = aliases.textureRect || frame.textureRect;
+                imageFrame[key] = {
+                    textureRect: rect.match(/\d+/g).map(Number),
+                    textureRotated: (aliases.textureRotated != null ? aliases.textureRotated : frame.textureRotated) === 'true',
+                };
+            }
         }
         else if (name.match(/[a-z]+$/i)[0] === 'png') {
             if (Object.keys(imageFrame).length === 0) alert('Please import the .plist file first')

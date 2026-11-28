@@ -1,0 +1,190 @@
+'use strict';
+
+/**
+ * 皮肤卡片预览：用 bedrock-skin（纯软件光栅化）渲染 3D 图腾模型。
+ * 依据当前手臂类型挑选几何，再套上该皮肤的原始展开图，
+ * 这样卡片上看到的就是游戏里实际会出现的模型，而不是平面展开图。
+ * 依赖 libarries/bedrock-skin.min.js 暴露的全局 BedrockSkin。
+ */
+
+const TOTEM_PREVIEW_SIZE = 192;
+/** 略俯视的侧前方视角：能同时看到正面和右侧面，又不会像等距视角那样把头压扁 */
+const TOTEM_PREVIEW_CAMERA = { yaw: 30, pitch: 8, fov: 32, margin: 1.2 };
+/**
+ * 各姿势的取景角度：
+ * 坐姿双腿朝前伸，正视角会被身体挡住，需要更大的偏航角从侧面看；
+ * Friendswine 动作基于坐姿叠加果冻压扁/回弹与整体自转，取景同样从侧前方看。
+ */
+const TOTEM_PREVIEW_CAMERAS = {
+    sitting: { yaw: 58, pitch: 20, fov: 32, margin: 1.15 },
+    friendswine: { yaw: 58, pitch: 20, fov: 38, margin: 1.45 }
+};
+const TOTEM_PREVIEW_MODELS = {
+    slim: 'totem_left_slim.geo.json',
+    small: 'totem_left_small.geo.json',
+    slimSit: 'totem_left_slim_sit.geo.json',
+    smallSit: 'totem_left_small_sit.geo.json',
+    slimFriendswine: 'totem_left_slim_friendswine.geo.json',
+    smallFriendswine: 'totem_left_small_friendswine.geo.json',
+    baby: 'baby_totem_left.geo.json',
+    babySlim: 'baby_slim_totem_left.geo.json',
+    babySit: 'baby_totem_left_sit.geo.json',
+    babySlimSit: 'baby_slim_totem_left_sit.geo.json',
+    babyFriendswine: 'baby_totem_left_friendswine.geo.json',
+    babySlimFriendswine: 'baby_slim_totem_left_friendswine.geo.json',
+    chibi: 'chibi_totem_left.geo.json',
+    chibiSlim: 'chibi_slim_totem_left.geo.json',
+    chibiSit: 'chibi_totem_left_sit.geo.json',
+    chibiSlimSit: 'chibi_slim_totem_left_sit.geo.json',
+    chibiFriendswine: 'chibi_totem_left_friendswine.geo.json',
+    chibiSlimFriendswine: 'chibi_slim_totem_left_friendswine.geo.json'
+};
+
+const totemPreviewGeometries = new Map();
+const totemPreviewTextures = new Map();
+/** 几何文件版本号：改动模型文件时同步递增，避免浏览器沿用旧缓存 */
+const TOTEM_GEOMETRY_VERSION = 35;
+
+/** Friendswine 动作：果冻压扁/回弹 + 绕 Y 轴自转，周期与模组一致（0.91667 秒） */
+const TOTEM_FRIENDSWINE_ANIMATION = `{"format_version":"1.8.0","animations":{"animation.totem.friendswine":{"loop":true,"animation_length":0.91667,"bones":{${['leftitem', 'rightitem'].map((bone) => `"${bone}":{"rotation":{"0.0":[0,0,0],"0.91667":[0,360,0]},"scale":{"0.0":[1,1,1],"0.25":[1.5,0.5,1],"0.45833":[1,1,1],"0.70833":[1.5,0.5,1],"0.91667":[1,1,1]}}`).join(',')}}}}}`;
+let totemFriendswineAnimation;
+/** 每张画布当前的动画帧循环状态 */
+const totemPreviewAnimations = new WeakMap();
+
+/** 读取并缓存解析后的几何（取左手的两个模型即可，左右几何互为镜像） */
+const loadTotemPreviewGeometry = (key) => {
+    if (!totemPreviewGeometries.has(key)) {
+        totemPreviewGeometries.set(key,
+            fetch(`./bedrockSrc/model/${TOTEM_PREVIEW_MODELS[key]}?v=${TOTEM_GEOMETRY_VERSION}`)
+                .then((response) => response.text())
+                .then((text) => BedrockSkin.parseGeometry(text)));
+    }
+    return totemPreviewGeometries.get(key);
+};
+
+const decodeTotemBase64 = (base64) => {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+};
+
+/** 读取并缓存图腾贴图（base64 PNG → RGBA 像素） */
+const loadTotemPreviewTexture = (base64) => {
+    if (!totemPreviewTextures.has(base64)) {
+        totemPreviewTextures.set(base64, new Promise((resolve, reject) => {
+            try {
+                resolve(BedrockSkin.decodeImage(decodeTotemBase64(base64)));
+            } catch (error) {
+                reject(error);
+            }
+        }));
+    }
+    return totemPreviewTextures.get(base64);
+};
+
+/**
+ * 预览用的贴图：优先用原始皮肤展开图。
+ * 导出到游戏的 16×16 图腾贴图是降采样结果（含大量透明像素），直接渲染会缺块；
+ * 模型的 UV 本身就是标准玩家皮肤布局，用原始皮肤渲染才能还原出完整的立体人偶。
+ * 只有拿不到原始皮肤时才退回图腾贴图。
+ */
+const totemPreviewTextureSource = (entry) => {
+    const data = typeof entry.data === 'string' ? entry.data : '';
+    const mark = data.indexOf('base64,');
+    if (mark !== -1) return data.slice(mark + 7);
+    return entry.texture || '';
+};
+
+/**
+ * 渲染到卡片画布
+ * @param {HTMLCanvasElement} canvas 目标画布
+ * @param {Array} geometry 解析后的几何
+ * @param {Object} texture 图腾贴图 RGBA
+ * @param {Object} camera 取景参数
+ * @param {Object} animation BedrockSkin 动画对象（Friendswine 动态预览时传入）
+ */
+const drawTotemPreview = (canvas, geometry, texture, camera, animation) => {
+    if (animation) {
+        // 动态预览：同一画布按固定帧率循环播放，切换选项时由 token 停掉旧循环。
+        // 用 setInterval 而非 rAF：后台标签页/无头环境里 rAF 会被限速甚至暂停。
+        const state = totemPreviewAnimations.get(canvas) || {};
+        const startedAt = performance.now();
+        state.stopped = false;
+        totemPreviewAnimations.set(canvas, state);
+        state.timer = setInterval(() => {
+            if (!canvas.isConnected || state.stopped) { clearInterval(state.timer); return; }
+            const t = ((performance.now() - startedAt) / 1000) % animation.duration();
+            const image = BedrockSkin.render({
+                texture,
+                geometry,
+                identifier: geometry[0] ? geometry[0].identifier : undefined,
+                parts: ['leftitem'],
+                size: TOTEM_PREVIEW_SIZE,
+                camera: camera || TOTEM_PREVIEW_CAMERA,
+                pose: animation.pose(t)
+            });
+            canvas.width = image.width;
+            canvas.height = image.height;
+            const context = canvas.getContext('2d');
+            const pixels = context.createImageData(image.width, image.height);
+            pixels.data.set(image.data);
+            context.putImageData(pixels, 0, 0);
+        }, 1000 / 12);
+        return;
+    }
+    const stopAnimation = (canvas) => {
+        const state = totemPreviewAnimations.get(canvas);
+        if (state) { state.stopped = true; clearInterval(state.timer); totemPreviewAnimations.delete(canvas); }
+    };
+    stopAnimation(canvas);
+    const image = BedrockSkin.render({
+        texture,
+        geometry,
+        identifier: geometry[0] ? geometry[0].identifier : undefined,
+        parts: ['leftitem'],
+        size: TOTEM_PREVIEW_SIZE,
+        camera: camera || TOTEM_PREVIEW_CAMERA
+    });
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d');
+    const pixels = context.createImageData(image.width, image.height);
+    pixels.data.set(image.data);
+    context.putImageData(pixels, 0, 0);
+};
+
+/**
+ * 渲染（或重绘）一张皮肤卡片的模型预览
+ * @param {HTMLCanvasElement} canvas 卡片里的画布
+ * @param {Object} entry 皮肤条目
+ */
+const renderTotemPreview = (canvas, entry) => {
+    if (!canvas || !entry || typeof BedrockSkin === 'undefined') return;
+    const textureSource = totemPreviewTextureSource(entry);
+    if (!textureSource) return;
+    // 连续切换选项时只保留最后一次渲染结果，同时停掉上一轮动态预览。
+    const token = (entry.previewToken || 0) + 1;
+    entry.previewToken = token;
+    const previous = totemPreviewAnimations.get(canvas);
+    if (previous) { previous.stopped = true; clearInterval(previous.timer); totemPreviewAnimations.delete(canvas); }
+    const style = skinOptions.modelStyle || 'standard';
+    const pose = skinOptions.modelPose || 'standing';
+    const poseKey = pose === 'sitting' ? 'Sit' : pose === 'friendswine' ? 'Friendswine' : '';
+    const key = style === 'standard'
+        ? `${entry.smallHand ? 'slim' : 'small'}${poseKey}`
+        : `${style}${entry.smallHand ? 'Slim' : ''}${poseKey}`;
+
+    Promise.all([
+        loadTotemPreviewGeometry(key),
+        loadTotemPreviewTexture(textureSource),
+        pose === 'friendswine' ? (totemFriendswineAnimation || (totemFriendswineAnimation = Promise.resolve(
+            BedrockSkin.parseAnimations(TOTEM_FRIENDSWINE_ANIMATION).get('animation.totem.friendswine')
+        ))) : null
+    ])
+        .then(([geometry, texture, animation]) => {
+            if (!canvas.isConnected || entry.previewToken !== token) return;
+            drawTotemPreview(canvas, geometry, texture, TOTEM_PREVIEW_CAMERAS[pose], animation);
+        })
+        .catch(() => { /* 预览失败不影响导出 */ });
+};

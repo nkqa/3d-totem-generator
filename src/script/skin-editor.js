@@ -11,7 +11,7 @@ let editorEntry = null;
 const openSkinEditor = (entry) => {
     if (!editorDialog) return;
     editorEntry = entry;
-    $('title').textContent = `Light Totem Editor - ${entry.name}`;
+    $('title').textContent = t('editorWindowTitle', { name: entry.name });
     $('editorImage').src = entry.data;
 
     const pxSelect = $('imagePixelSelected');

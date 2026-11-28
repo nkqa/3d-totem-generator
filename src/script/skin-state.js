@@ -5,10 +5,18 @@
  */
 'use strict';
 
+// 与壁纸站统一：MDUI 从品牌橙生成整套深色色板（暖棕表面、高亮主色）。
+// 原先手写的紫色系 token 覆盖已移除，组件颜色全部跟随这一套色阶。
+if (window.mdui && mdui.setColorScheme) mdui.setColorScheme('#ff9800');
+
 /** 包级配置：isJava=true 表示在线取皮走 Java 版通道 */
 const skinOptions = {
     isJava: true,
-    packname: 'Pack name...'
+    packname: 'Pack name...',
+    /** 全局模型风格：standard | baby | chibi */
+    modelStyle: 'standard',
+    /** 全局动作姿势：standing | sitting | friendswine */
+    modelPose: 'standing'
 };
 
 /**

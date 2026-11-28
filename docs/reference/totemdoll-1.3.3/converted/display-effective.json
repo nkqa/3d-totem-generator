@@ -1,0 +1,70 @@
+{
+  "source": "assets/totemdoll/styles/*/models/geometry.json -> display",
+  "effective": {
+    "thirdperson_righthand": {
+      "rotation": [70, 0, 0],
+      "translation": [0, 1.5, 1.5],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [70, 0, 0],
+      "translation": [0, 1.5, 1.5],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 135, 0],
+      "translation": [0, 3.25, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, -135, 0],
+      "translation": [0, 3.25, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 4.5, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "gui": {
+      "rotation": [15, 150, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.9, 0.9, 0.9]
+    },
+    "head": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 14, 0],
+      "scale": [1, 1, 1]
+    },
+    "fixed": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 0, -2.75],
+      "scale": [1, 1, 1]
+    },
+    "on_shelf": {
+      "rotation": [0, 180, 0],
+      "translation": [0, 0, 0],
+      "scale": [1, 1, 1]
+    }
+  },
+  "compatibilityOverrides": [
+    {
+      "mods": ["firstperson", "punchy"],
+      "match": "any",
+      "perspective": "firstperson",
+      "contexts": {
+        "thirdperson_righthand": {
+          "rotation": [0, -180, 0],
+          "translation": [0, 3.5, 0],
+          "scale": [0.5, 0.5, 0.5]
+        },
+        "thirdperson_lefthand": {
+          "rotation": [0, -180, 0],
+          "translation": [0, 3.5, 0],
+          "scale": [0.5, 0.5, 0.5]
+        }
+      }
+    }
+  ],
+  "note": "left-hand values are effective after Minecraft ItemTransform.apply(leftHand): translation.x, rotation.y and rotation.z are negated."
+}

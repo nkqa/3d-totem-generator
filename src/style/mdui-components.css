@@ -6,11 +6,11 @@
 mdui-card.section {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
     padding: var(--tt-card-pad-y) var(--tt-card-pad-x);
     border-radius: var(--tt-radius-lg);
-    background-color: var(--tt-surface-low);
-    box-shadow: var(--tt-shadow-1);
+    background-color: var(--tt-surface);
+    box-shadow: none;
 }
 
 .section-head {
@@ -19,22 +19,20 @@ mdui-card.section {
     gap: 14px;
 }
 
-.section-head mdui-icon {
+.section-head .material-symbols-outlined {
     display: grid;
     place-items: center;
-    width: 46px;
-    height: 46px;
-    border-radius: var(--tt-radius-md);
-    font-size: 26px;
-    color: var(--tt-on-primary-container);
-    background-color: var(--tt-primary-container);
-    box-shadow: inset 0 0 0 1px rgb(var(--mdui-color-primary) / 16%);
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+    color: var(--tt-primary);
 }
 
 .section-head h2 {
     margin: 0;
     font-family: var(--tt-mono);
-    font-size: 19px;
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: 0.6px;
     color: var(--tt-on-surface);
@@ -42,7 +40,7 @@ mdui-card.section {
 
 .hint {
     margin: 0;
-    padding: 13px 20px;
+    padding: 12px;
     border-left: 3px solid var(--tt-primary);
     border-radius: 0 var(--tt-radius-sm) var(--tt-radius-sm) 0;
     background-color: var(--tt-surface-high);
@@ -71,6 +69,70 @@ mdui-card.section {
     min-width: 180px;
 }
 
+/* 全局模型风格：标准 / 幼年 / Chibi（index.html + skin-misc.js） */
+.model-style-row {
+    gap: 8px;
+}
+
+.model-pose-row {
+    gap: 8px;
+}
+
+.model-style-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.model-style-label {
+    color: var(--tt-on-surface-var);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.model-style-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.model-style-group mdui-chip {
+    font-family: var(--tt-mono);
+    font-size: 12.5px;
+}
+
+/* 导入皮肤卡片里的「本地皮肤 / 在线获取」选项卡：
+   选项卡条本身由 mdui-tabs 渲染，这里只给面板内容补上与卡片一致的纵向间距
+   （面板宿主由组件控制显隐，不能改写 display） */
+.import-tab-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 12px;
+}
+
+/* 选项卡等宽平分（flex-basis 相同 → 增长后的宽度也相同）；
+   卡片太窄时不压缩文字，保持 120px 最小宽度，由 mdui-tabs 内部容器横向滚动 */
+.import-tabs mdui-tab {
+    flex: 1 0 120px;
+    min-width: 120px;
+    white-space: nowrap;
+}
+
+/* 可显隐字段容器：mdui 组件宿主自带 display，直接切 hidden 属性可能被组件样式覆盖，
+   这里用外层 span 控制显隐（display:none），内部输入框撑满容器。 */
+.row .field-wrap {
+    display: flex;
+}
+
+.row .field-wrap.grow > mdui-text-field {
+    width: 100%;
+    min-width: 0;
+}
+
 /* 平台信息行：图标 + "平台:" + 版本，始终是一行横排展示。
    注意：不要让它继承 .row 在 640px 断点的 flex-direction:column ——
    那一断点是为输入框/按钮设计的，平台信息被竖着堆成三行会很难看（实测复现）。
@@ -83,7 +145,7 @@ mdui-card.section {
     align-self: flex-start;
     gap: 9px;
     max-width: 100%;
-    padding: 13px 20px;
+    padding: 12px;
     border: 1px dashed var(--tt-outline-var);
     border-radius: var(--tt-radius-md);
     font-size: 13.5px;
@@ -92,7 +154,7 @@ mdui-card.section {
     color: var(--tt-on-surface-var);
 }
 
-.platform-row mdui-icon {
+.platform-row .material-symbols-outlined {
     font-size: 20px;
     color: var(--tt-primary);
 }
@@ -108,6 +170,27 @@ mdui-card.section {
     color: var(--tt-primary);
     font-weight: 700;
     text-decoration: none;
+}
+
+/* 只呈现现有取皮请求的 disabled 状态，不改异步流程或提示封装。 */
+#getSkinButton[disabled]::after {
+    content: "";
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-left: 8px;
+    border: 2px solid var(--tt-outline-var);
+    border-top-color: var(--tt-primary);
+    border-radius: 50%;
+    animation: tt-loading-spin 0.8s linear infinite;
+}
+
+@keyframes tt-loading-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #getSkinButton[disabled]::after { animation: none; }
 }
 
 /* ---------- 按钮 / 输入微调 ---------- */
@@ -132,6 +215,16 @@ mdui-button {
     width: 120px;
     min-width: 120px;
     height: 56px;
+}
+
+/* 来源下拉要容纳「自定义皮肤站」，比版本下拉宽一些；
+   自定义地址字段隐藏时它独占一行，此时自动撑满整行（与下方输入框/按钮对齐）。
+   注意：只用 flex-grow 撑宽，不写 flex-basis——窄屏 column 布局下 flex-basis 会作用到 height。 */
+.row mdui-select#getSkinSite {
+    flex: 1 1 auto;
+    width: 170px;
+    min-width: 170px;
+    max-width: 100%;
 }
 
 /* 皮肤计数 chip：撑满整行，与其它组件（按钮/输入框）左右边缘对齐。

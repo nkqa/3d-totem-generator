@@ -1,0 +1,99 @@
+﻿{
+    "format":  3,
+    "id":  "totemdoll:animated_blink_alex",
+    "origin":  "builtin",
+    "name":  "Animated Blinking Alex Doll",
+    "name_key":  "doll.totemdoll.animated_blink_alex",
+    "model":  {
+                  "type":  "mesh",
+                  "geometry":  "models/geometry.json",
+                  "animations":  "models/animations.json"
+              },
+    "textures":  {
+                     "base":  "textures/open.png",
+                     "open":  "textures/open.png",
+                     "half":  "textures/half.png",
+                     "close":  "textures/close.png",
+                     "activate":  "textures/activate.png",
+                     "alex_left":  "textures/alex_left.png",
+                     "alex_right":  "textures/alex_right.png"
+                 },
+    "features":  {
+                     "animations":  true,
+                     "dynamic_textures":  true
+                 },
+    "texture_animations":  {
+                                         "blink":  {
+                                             "type":  "frame_sequence",
+                                             "frames":  [
+                                                            "open",
+                                                            "half",
+                                                            "close",
+                                                            "half",
+                                                            "open"
+                                                        ],
+                                             "frame_duration":  3,
+                                             "trigger":  "random_idle",
+                                             "interval":  {
+                                                              "min":  80,
+                                                              "max":  180
+                                                         }
+                                         },
+                               "furtive_texture":  {
+                                                          "type":  "frame_sequence",
+                                                          "frames":  [
+                                                                         "alex_left",
+                                                                         "alex_right"
+                                                                     ],
+                                                          "frame_duration":  25,
+                                                          "trigger":  "linked"
+                                                      }
+                           },
+    "animations":  {
+                       "idle_head_shake":  {
+                                               "animation":  "idle_head_shake",
+                                               "trigger":  "loop",
+                                               "priority":  20
+                                           },
+                       "screen_wave":  {
+                                           "animation":  "screen_wave",
+                                           "trigger":  "on_screen_open",
+                                           "priority":  60,
+                                           "interrupt":  true
+                                       },
+                       "totem_struggle":  {
+                                              "animation":  "struggle",
+                                              "trigger":  "on_totem_activate",
+                                              "priority":  100
+                                          },
+                       "furtive":  {
+                                         "animation":  "furtive",
+                                         "trigger":  "random_idle",
+                                         "priority":  30,
+                                         "interval":  {
+                                                          "min":  240,
+                                                          "max":  400
+                                                      },
+                                         "texture_animation":  "furtive_texture"
+                                          }
+                   },
+    "compatibility": {
+        "display_overrides": [{
+            "mods": ["firstperson", "punchy"],
+            "match": "any",
+            "perspective": "firstperson",
+            "contexts": {
+                "thirdperson_righthand": {
+                    "rotation": [0, -180, 0],
+                    "translation": [0, 3.5, 0],
+                    "scale": [0.5, 0.5, 0.5]
+                },
+                "thirdperson_lefthand": {
+                    "rotation": [0, -180, 0],
+                    "translation": [0, 3.5, 0],
+                    "scale": [0.5, 0.5, 0.5]
+                }
+            }
+        }]
+    }
+}

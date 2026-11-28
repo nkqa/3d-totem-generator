@@ -7,11 +7,15 @@
 <title>我的世界 3D 图腾生成</title>
 <meta name="keywords" content="mcneko,3d图腾,我的世界,Minecraft,3D材质,MC,MC图腾,我的世界图腾,我的世界图腾材质包,自定义图腾,自定义不死图腾,不死图腾贴图,3D不死图腾,自定义3D图腾,3d totem,一键图腾,图腾材质包,1.20图腾材质,图腾材质包下载" />
 <meta name="description" content="这里是3d图腾生成工具网站，您可以在此处将您的皮肤上传至网站，支持多个皮肤同时上传！" />
+<!-- 旧浏览器补丁：必须早于 MDUI / HTMNode 等第三方库执行（Safari 12 等） -->
+<script src="./src/script/polyfills.js"></script>
 <!-- MDUI 2 组件库 -->
 <link rel="stylesheet" href="./libarries/mdui.css">
 <script src="./libarries/mdui.global.js"></script>
-<!-- Material Icons Round 图标字体（mdui-icon name="xxx--rounded" 使用；字体文件走在线 Google Fonts CDN） -->
-<link rel="stylesheet" href="./libarries/material-icons.css">
+<!-- 图标字体与壁纸站一致：Material Symbols Outlined（在线 Google Fonts CDN） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=swap" media="print" onload="this.media='all'" data-icon-font>
+<!-- 图标字体加载器：失败自动重试，最多请求 10 次，成功后不再重复请求 -->
+<script src="./src/script/icon-font.js?v=1"></script>
 <script>
 (function () {
 	if (!('serviceWorker' in navigator)) return;
@@ -36,147 +40,225 @@
 <!-- 全新 MDUI 主题样式（按职责拆分为多个分片，tokens 必须最先加载） -->
 <link rel="stylesheet" href="./src/style/mdui-tokens.css">
 <link rel="stylesheet" href="./src/style/mdui-layout.css">
-<link rel="stylesheet" href="./src/style/mdui-components.css">
+<link rel="stylesheet" href="./src/style/mdui-components.css?v=3">
 <link rel="stylesheet" href="./src/style/mdui-skin-list.css">
 <link rel="stylesheet" href="./src/style/mdui-editor.css">
 <link rel="stylesheet" href="./src/style/mdui-drop-overlay.css">
 <link rel="stylesheet" href="./src/style/mdui-site-info.css">
-<link rel="stylesheet" href="./src/style/mdui-responsive.css">
-<!-- 语言像素字体链（lang-font.js 按语言给 html 加 lang-* 类，--priority-font 随之切换） -->
-<link rel="stylesheet" href="https://cdn.jsdmirror.com/gh/nkqa/static@main/css/lang-font.css">
-<script src="https://cdn.jsdmirror.com/gh/nkqa/static@main/js/lang-font.js"></script>
+<link rel="stylesheet" href="./src/style/mdui-responsive.css?v=3">
+<!-- 界面像素字体：与 mc-skin-wallpapers-creator 相同的 fusion-pixel 字体，按 html[data-font-lang] 切换区域字形 -->
+<link rel="stylesheet" href="./src/style/fonts.css">
+<!-- 多语言：语言集合与词典结构对齐 mc-skin-wallpapers-creator/static/js/i18n -->
+<script src="./src/i18n/simplified.js"></script>
+<script src="./src/i18n/i18n.js?v=2"></script>
 </head>
 <body>
 
 <!-- 顶部应用栏：只保留标题（sticky 贴顶，不随页面滚动消失） -->
 <mdui-top-app-bar scroll-behavior="elevate" class="top-bar">
-  <mdui-top-app-bar-title>3D 图腾生成器</mdui-top-app-bar-title>
+  <mdui-top-app-bar-title data-i18n="appTitle">3D 图腾生成器</mdui-top-app-bar-title>
+  <div class="topbar-actions">
+    <mdui-dropdown class="language-dropdown">
+      <mdui-button slot="trigger" variant="text" icon-only aria-label="语言：简体中文"><mdui-tooltip content="语言：简体中文"><span class="material-symbols-outlined">translate</span></mdui-tooltip></mdui-button>
+      <mdui-menu class="language-menu" selects="single" value="zh_hans">
+        <mdui-menu-item value="zh_hans" selected>简体中文</mdui-menu-item>
+        <mdui-menu-item value="zh_meme">梗体中文</mdui-menu-item>
+        <mdui-menu-item value="zh_hant">繁體中文</mdui-menu-item>
+        <mdui-menu-item value="yue">粵語</mdui-menu-item>
+        <mdui-menu-item value="lzh">文言</mdui-menu-item>
+        <mdui-menu-item value="lzh_hans">简体文言</mdui-menu-item>
+        <mdui-menu-item value="ja">日本語</mdui-menu-item>
+        <mdui-menu-item value="ja_cn">偽中国語</mdui-menu-item>
+        <mdui-menu-item value="ko">한국어</mdui-menu-item>
+        <mdui-menu-item value="en_us">English (US)</mdui-menu-item>
+        <mdui-menu-item value="ru">Русский</mdui-menu-item>
+        <mdui-menu-item value="id">Bahasa Indonesia</mdui-menu-item>
+      </mdui-menu>
+    </mdui-dropdown>
+  </div>
 </mdui-top-app-bar>
 
 <!-- 页面主体：intro 标题区 + 左右两栏工作区（导入/编辑在左，导出在右） -->
 <main class="page">
   <div class="intro">
     <div>
-      <div class="eyebrow">《我的世界》 3D 图腾创建</div>
-      <h1>3D 图腾生成</h1>
-      <p>这个网站用于生成您的皮肤在《我的世界》中的 3D 图腾，非常易于使用，只需要上传皮肤并下载它！</p>
+      <div class="eyebrow">MINECRAFT 3D TOTEM GENERATOR</div>
+      <h1 data-i18n="introTitle">3D 图腾生成</h1>
+      <p data-i18n="intro">这个网站用于生成您的皮肤在《我的世界》中的 3D 图腾，非常易于使用，只需要上传皮肤并下载它！</p>
     </div>
   </div>
 
   <div class="workspace">
-    <!-- 左栏：导入皮肤 / 获取在线皮肤（在线获取按需求放在皮肤列表下方） -->
+    <!-- 左栏：导入皮肤（本地导入 / 在线获取 两个选项卡，下方共用皮肤列表） -->
     <aside class="main-column">
       <!-- 导入皮肤卡片 -->
-      <mdui-card class="section">
+      <mdui-card variant="outlined" class="section" id="get-skin-section">
         <div class="section-head">
-          <mdui-icon name="add_photo_alternate--rounded"></mdui-icon>
-          <h2>导入皮肤</h2>
+          <span class="material-symbols-outlined">add_photo_alternate</span>
+          <h2 data-i18n="importTitle">导入皮肤</h2>
         </div>
-        <p class="hint">支持 <b>64×64 / 128×128 PNG</b> 皮肤展开图，或 <b>.mcpack / .zip</b> 皮肤包（拖放到页面任意位置也可以）。</p>
-        <div class="row">
-          <mdui-button variant="filled" full-width id="importImage">
-            <mdui-icon name="upload_file--rounded" slot="icon"></mdui-icon>选择皮肤
-          </mdui-button>
-        </div>
+        <!-- 选项卡：本地皮肤（文件导入）/ 在线获取（按玩家名拉取） -->
+        <mdui-tabs class="import-tabs" value="local" variant="secondary" full-width>
+          <mdui-tab value="local" data-i18n="tabLocal">本地皮肤</mdui-tab>
+          <mdui-tab value="online" data-i18n="tabOnline">在线获取</mdui-tab>
+
+          <mdui-tab-panel slot="panel" value="local">
+            <div class="import-tab-body">
+              <p class="hint" data-i18n-html="importHint">支持 <b>64×64 / 128×128 PNG</b> 皮肤展开图，或 <b>.mcpack / .zip</b> 皮肤包（拖放到页面任意位置也可以）。</p>
+              <div class="row">
+                <mdui-button variant="filled" full-width id="importImage">
+                  <span class="material-symbols-outlined" slot="icon">upload_file</span><span data-i18n="chooseSkin">选择皮肤</span>
+                </mdui-button>
+              </div>
+            </div>
+          </mdui-tab-panel>
+
+          <mdui-tab-panel slot="panel" value="online">
+            <div class="import-tab-body">
+              <p class="hint" data-i18n="onlineHint">输入玩家名即可获取官方 / 基岩版 / 皮肤站皮肤，自动加入下方列表。</p>
+              <div class="row">
+                <mdui-select id="getSkinSite" label="来源" data-i18n-label="sourceLabel" value="official">
+                  <mdui-menu-item value="official"><span data-i18n="sourceOfficial">正版服务</span></mdui-menu-item>
+                  <mdui-menu-item value="littleskin"><span data-i18n="sourceLittleskin">LittleSkin</span></mdui-menu-item>
+                  <mdui-menu-item value="neko"><span data-i18n="sourceNeko">Neko 皮肤站</span></mdui-menu-item>
+                  <mdui-menu-item value="mcskin"><span data-i18n="sourceMcskin">MCskin</span></mdui-menu-item>
+                  <mdui-menu-item value="custom"><span data-i18n="sourceCustom">自定义皮肤站</span></mdui-menu-item>
+                </mdui-select>
+                <span class="field-wrap grow" id="getSkinCustomWrap" style="display: none">
+                  <mdui-text-field id="getSkinCustomSite" variant="outlined" label="皮肤站地址" data-i18n-label="customSiteLabel" placeholder=" https://example.com" data-i18n-placeholder="customSitePlaceholder" autocapitalize="none" autocomplete="off" spellcheck="false"></mdui-text-field>
+                </span>
+              </div>
+              <div class="row">
+                <span class="field-wrap" id="getSkinEditionWrap">
+                  <mdui-select id="getSkinEdition" label="版本" data-i18n-label="editionLabel" value="java">
+                    <mdui-menu-item value="java"><span data-i18n="editionJava">Java 版</span></mdui-menu-item>
+                    <mdui-menu-item value="bedrock"><span data-i18n="editionBedrock">基岩版</span></mdui-menu-item>
+                  </mdui-select>
+                </span>
+                <mdui-text-field class="grow" id="getSkinName" variant="outlined" label="玩家名" data-i18n-label="playerLabel" placeholder=" 用户名..."></mdui-text-field>
+                <mdui-button variant="filled" id="getSkinButton"><a data-i18n="getSkin">获取皮肤</a></mdui-button>
+              </div>
+            </div>
+          </mdui-tab-panel>
+        </mdui-tabs>
         <div class="row">
           <mdui-chip id="skinCounter">没有皮肤被上传！</mdui-chip>
         </div>
         <div id="skin-items-container"></div>
         <!-- 皮肤列表空状态：有皮肤时由 skin-list.js 隐藏 -->
         <div class="skin-empty" id="skinEmpty">
-          <mdui-icon name="photo_size_select_actual--rounded"></mdui-icon>
-          <p>还没有皮肤</p>
-          <span>导入 PNG / .mcpack / .zip 后会出现在这里</span>
-        </div>
-      </mdui-card>
-
-      <!-- 获取在线皮肤卡片（位于皮肤列表下方） -->
-      <mdui-card class="section" id="get-skin-section">
-        <div class="section-head">
-          <mdui-icon name="travel_explore--rounded"></mdui-icon>
-          <h2>获取在线皮肤</h2>
-        </div>
-        <p class="hint">输入玩家名即可拉取正版 / 基岩皮肤，自动加入上方列表。</p>
-        <div class="row">
-          <mdui-select variant="outlined" id="getSkinEdition" label="版本" value="java">
-            <mdui-menu-item value="java">Java 版</mdui-menu-item>
-            <mdui-menu-item value="bedrock">基岩版</mdui-menu-item>
-          </mdui-select>
-          <mdui-text-field class="grow" id="getSkinName" variant="outlined" label="玩家名" placeholder=" 用户名..."></mdui-text-field>
-          <mdui-button variant="filled" id="getSkinButton"><a>获取皮肤</a></mdui-button>
+          <span class="material-symbols-outlined">photo_size_select_actual</span>
+          <p data-i18n="skinEmptyTitle">还没有皮肤</p>
+          <span data-i18n="skinEmptyHint">导入 PNG / .mcpack / .zip 后会出现在这里</span>
         </div>
       </mdui-card>
     </aside>
 
-    <!-- 右栏：导出 + 网站信息（粘性定位，随左栏滚动保持可见） -->
+    <!-- 右栏：仅导出，网站信息与教程位于工作区下方 -->
     <aside class="side-column">
       <!-- 下载卡片 -->
-      <mdui-card class="section">
+      <mdui-card variant="outlined" class="section">
         <div class="section-head">
-          <mdui-icon name="inventory_2--rounded"></mdui-icon>
-          <h2>导出图腾包</h2>
+          <span class="material-symbols-outlined">inventory_2</span>
+          <h2 data-i18n="exportTitle">导出图腾包</h2>
         </div>
         <div class="row">
-          <mdui-text-field class="grow" id="packName" variant="outlined" label="包名" placeholder="Pack name..."></mdui-text-field>
+          <mdui-text-field class="grow" id="packName" variant="outlined" label="包名" data-i18n-label="packNameLabel" placeholder="Pack name..." data-i18n-placeholder="packNamePlaceholder"></mdui-text-field>
+        </div>
+        <div class="row model-style-row">
+          <span class="model-style-head">
+            <span class="material-symbols-outlined">accessibility_new</span>
+            <span class="model-style-label" data-i18n="modelStyleLabel">模型风格</span>
+          </span>
+          <div class="model-style-group">
+            <mdui-chip variant="filter" selectable selected data-model-style="standard"><span data-i18n="modelStyleStandard">标准</span></mdui-chip>
+            <mdui-chip variant="filter" selectable data-model-style="baby"><span data-i18n="modelStyleBaby">幼年</span></mdui-chip>
+            <mdui-chip variant="filter" selectable data-model-style="chibi"><span data-i18n="modelStyleChibi">Chibi</span></mdui-chip>
+          </div>
+        </div>
+        <div class="row model-pose-row">
+          <span class="model-style-head">
+            <span class="material-symbols-outlined">directions_walk</span>
+            <span class="model-style-label" data-i18n="poseLabel">动作</span>
+          </span>
+          <div class="model-style-group">
+            <mdui-chip variant="filter" selectable selected data-model-pose="standing"><span data-i18n="poseStanding">站着</span></mdui-chip>
+            <mdui-chip variant="filter" selectable data-model-pose="sitting"><span data-i18n="poseSitting">坐着</span></mdui-chip>
+            <mdui-chip variant="filter" selectable data-model-pose="friendswine"><span data-i18n="poseFriendswine">朋友的酒</span></mdui-chip>
+          </div>
         </div>
         <div class="row platform-row">
-          <mdui-icon name="devices--rounded"></mdui-icon>
-          <span id="platform">平台: </span><span id="flatformText"><a>基岩版</a></span>
+          <span class="material-symbols-outlined">devices</span>
+          <span id="platform" data-i18n="platform">平台: </span><span id="flatformText"><a data-i18n="platformBedrock">基岩版</a></span>
         </div>
         <mdui-button variant="tonal" full-width id="downloadBottom">
-          <mdui-icon name="download--rounded" slot="icon"></mdui-icon>下载并导出
+          <span class="material-symbols-outlined" slot="icon">download</span><span data-i18n="downloadExport">下载并导出</span>
         </mdui-button>
       </mdui-card>
 
-      <!-- 网站信息（折叠） -->
-      <mdui-card class="section">
-        <mdui-collapse accordion>
-          <mdui-collapse-item>
-            <mdui-list-item slot="header" icon="info--rounded" end-icon="expand_more--rounded" headline="网站信息"></mdui-list-item>
-            <div class="info-body">
-              <h3 class="info-title">信息</h3>
-              <p class="info-line">开发者: Asaki Yuki</p>
-              <p class="info-line">译者: <a href="https://meowco.cn" target="_blank" rel="noopener">MeowcoQAQ</a></p>
-              <p class="info-line">社区: <a href="https://www.mcneko.com" target="_blank" rel="noopener">www.mcneko.com</a></p>
-              <p class="info-line">源代码: <a href="https://github.com/nkqa/3d-totem-generator" target="_blank" rel="noopener">Github</a>、<a href="https://github.com/asakiyuki/3d-totem-generator" target="_blank" rel="noopener">Github（未翻译）</a></p>
-
-              <h3 class="info-title">这是什么网站？</h3>
-              <p class="info-line">这个网站用于生成您的皮肤在《我的世界》中的3D图腾</p>
-
-              <h3 class="info-title">怎么使用该工具？</h3>
-              <p class="info-line">非常易于使用，只需要上传皮肤并下载它！</p>
-
-              <h3 class="info-title">怎么获取玩家皮肤？</h3>
-              <p class="info-line">在“获取玩家皮肤”处选择 <span class="hl">Java 版</span> 或 <span class="hl">基岩版</span>，输入用户名后点击“获取皮肤”即可</p>
-              <p class="info-line">1、<span class="hl">Java 版</span>填写的是玩家的 Java 版正版 ID</p>
-              <p class="info-line">2、<span class="hl">基岩版</span>填写的是玩家的 Xbox 用户名（Gamertag），且该玩家需曾在基岩互通服务器出现，否则可能查询不到</p>
-              <p class="info-line">3、获取到的皮肤仅支持 <span class="hl">64×64</span> 与 <span class="hl">128×128</span> 两种尺寸</p>
-
-              <h3 class="info-title">为什么我无法上传或下载？</h3>
-              <p class="info-line">1、本站仅支持 <span class="hl">64×64</span> 与 <span class="hl">128×128</span> 大小的皮肤展开图</p>
-              <p class="info-line">2、请使用 <span class="hl">Chromium</span> 内核的浏览器进行操作，例如 <span class="hl">Google Chrome、Microsoft Edge、Kiwi Browser</span></p>
-              <p class="info-line">其它功能请<a href="https://github.com/asakiyuki/3d-totem-generator" target="_blank" rel="noopener">前往原作者的 GitHub 项目去反馈</a></p>
-
-              <h3 class="info-title">提示</h3>
-              <p class="info-line">在选择粗手臂和细手臂时，白色为选中，黑色为未选中</p>
-            </div>
-          </mdui-collapse-item>
-        </mdui-collapse>
-      </mdui-card>
     </aside>
   </div>
+
+  <section class="site-information" aria-labelledby="site-info-title">
+    <h2 id="site-info-title" data-i18n="siteInfo">网站信息</h2>
+    <div class="information-grid">
+      <details class="info-disclosure">
+        <summary><span data-i18n="infoHeading">信息</span></summary>
+        <div class="info-body">
+              <h3 class="info-title" data-i18n="infoHeading">信息</h3>
+              <p class="info-line" data-i18n="developer">开发者: Asaki Yuki</p>
+              <p class="info-line"><span data-i18n="translator">译者: </span><a href="https://meowco.cn" target="_blank" rel="noopener"><span data-i18n="translatorName">MeowcoQAQ</span></a></p>
+              <p class="info-line"><span data-i18n="community">社区: </span><a href="https://www.mcneko.com" target="_blank" rel="noopener">www.mcneko.com</a></p>
+              <p class="info-line"><span data-i18n="sourceCode">源代码: </span><a href="https://github.com/nkqa/3d-totem-generator" target="_blank" rel="noopener"><span data-i18n="github">GitHub</span></a>、<a href="https://github.com/asakiyuki/3d-totem-generator" target="_blank" rel="noopener"><span data-i18n="githubOriginal">GitHub（未翻译）</span></a></p>
+
+              <h3 class="info-title" data-i18n="whatIsTitle">这是什么网站？</h3>
+              <p class="info-line" data-i18n="whatIsText">这个网站用于生成您的皮肤在《我的世界》中的3D图腾</p>
+
+        </div>
+      </details>
+      <details class="info-disclosure" id="usage-guide">
+        <summary><span data-i18n="howToTitle">怎么使用该工具？</span></summary>
+        <div class="info-body">
+              <h3 class="info-title" data-i18n="howToTitle">怎么使用该工具？</h3>
+              <p class="info-line" data-i18n="howToText">非常易于使用，只需要上传皮肤并下载它！</p>
+
+              <h3 class="info-title" data-i18n="playerSkinTitle">怎么获取玩家皮肤？</h3>
+              <p class="info-line" data-i18n="getSkinHowTo">在“获取在线皮肤”处选择来源，输入用户名后点击“获取皮肤”即可</p>
+              <p class="info-line" data-i18n-html="getSkinStep1">1、<span class="hl">正版服务</span>：<span class="hl">Java 版</span>填写玩家的 Java 版正版 ID；<span class="hl">基岩版</span>填写玩家的 Xbox 用户名（Gamertag），且该玩家需曾在基岩互通服务器出现，否则可能查询不到</p>
+              <p class="info-line" data-i18n-html="getSkinStep2">2、<span class="hl">LittleSkin / Neko / MCskin</span>：填写该皮肤站上的用户名（可含中文），只提供 Java 版皮肤</p>
+              <p class="info-line" data-i18n-html="getSkinStep3">3、<span class="hl">自定义皮肤站</span>：填写完整站点地址（如 <span class="hl">https://example.com</span>），需支持 CustomSkinLoader 的 <span class="hl">/csl/</span> 接口并允许跨域访问</p>
+              <p class="info-line" data-i18n-html="getSkinStep4">4、获取到的皮肤仅支持 <span class="hl">64×64</span> 与 <span class="hl">128×128</span> 两种尺寸</p>
+
+              <h3 class="info-title" data-i18n="whyFailTitle">为什么我无法上传或下载？</h3>
+              <p class="info-line" data-i18n-html="whyFailStep1">1、本站仅支持 <span class="hl">64×64</span> 与 <span class="hl">128×128</span> 大小的皮肤展开图</p>
+              <p class="info-line" data-i18n-html="whyFailStep2">2、请使用 <span class="hl">Chromium</span> 内核的浏览器进行操作，例如 <span class="hl">Google Chrome、Microsoft Edge、Kiwi Browser</span></p>
+              <p class="info-line"><span data-i18n="feedbackBefore">其它功能请</span><a href="https://github.com/asakiyuki/3d-totem-generator" target="_blank" rel="noopener"><span data-i18n="feedbackLink">前往原作者的 GitHub 项目去反馈</span></a></p>
+
+              <h3 class="info-title" data-i18n="tipsTitle">提示</h3>
+              <p class="info-line" data-i18n="tipsText">在选择粗手臂和细手臂时，白色为选中，黑色为未选中</p>
+        </div>
+      </details>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
-  <span>本站与 Mojang、微软公司无任何从属关系</span><span class="footer-sep">|</span><span>皮肤数据由第三方服务提供</span>
+  <div>
+    <span data-i18n="footerFirst">本站与 Mojang、微软公司无任何从属关系</span><span class="footer-sep">|</span><span data-i18n="footerSecond">皮肤数据由第三方服务提供</span>
+  </div>
+  <div class="footer-links">
+    <a href="https://qm.qq.com/q/ToZtPXNRGS" target="_blank" rel="noopener noreferrer" data-i18n="qqGroup">QQ群组</a>
+    <span class="footer-sep" aria-hidden="true">|</span>
+    <a href="/tools/" data-i18n="moreTools">更多工具</a>
+  </div>
 </footer>
 
 <!-- 皮肤编辑器对话框（skin-editor.js 直接用 mdui-dialog 原生 open 属性控制） -->
 <mdui-dialog id="skinEditorDialog" fullscreen class="editor-dialog">
   <mdui-top-app-bar slot="header" class="editor-bar">
-    <mdui-button icon="close--rounded" id="close" variant="text"></mdui-button>
+    <mdui-button id="close" variant="text"><span class="material-symbols-outlined">close</span></mdui-button>
     <mdui-top-app-bar-title id="title">皮肤编辑器</mdui-top-app-bar-title>
-    <mdui-button variant="text" id="editorFinish">完成</mdui-button>
+    <mdui-button variant="text" id="editorFinish"><span data-i18n="editorDone">完成</span></mdui-button>
   </mdui-top-app-bar>
   <div id="editor" class="editor-area">
     <div id="rendererElement" class="renderer-element">
@@ -190,8 +272,8 @@
 <!-- 拖放提示遮罩 -->
 <div id="drop-file-here">
   <div class="drop-inner">
-    <mdui-icon name="file_upload--rounded"></mdui-icon>
-    <p>松开导入皮肤文件</p>
+    <span class="material-symbols-outlined">file_upload</span>
+    <p data-i18n="dropHere">松开导入皮肤文件</p>
   </div>
 </div>
 
@@ -200,16 +282,19 @@
 <script src="./libarries/HTMNode.min.js"></script>
 <script src="./libarries/JSZipByObject.min.js"></script>
 <script src="./libarries/FetchObject.min.js"></script>
+<!-- bedrock-skin：Minecraft 基岩模型软件光栅化（卡片 3D 预览用） -->
+<script src="./libarries/bedrock-skin.min.js?v=1"></script>
 <!-- MDUI 页面逻辑（按职责拆分，依赖顺序从上到下）
      state → texture → list → import → online → editor → export → misc -->
-<script src="./src/script/skin-state.js"></script>
+<script src="./src/script/skin-state.js?v=8"></script>
 <script src="./src/script/skin-texture.js"></script>
-<script src="./src/script/skin-list.js"></script>
-<script src="./src/script/skin-import.js"></script>
-<script src="./src/script/skin-online.js"></script>
+<script src="./src/script/totem-preview.js?v=35"></script>
+<script src="./src/script/skin-list.js?v=5"></script>
+<script src="./src/script/skin-import.js?v=6"></script>
+<script src="./src/script/skin-online.js?v=2"></script>
 <script src="./src/script/skin-editor.js"></script>
-<script src="./src/script/skin-export.js"></script>
-<script src="./src/script/skin-misc.js"></script>
+<script src="./src/script/skin-export.js?v=12"></script>
+<script src="./src/script/skin-misc.js?v=4"></script>
 
 </body>
 </html>

@@ -115,19 +115,19 @@
 					"name": "totem_right_hand",
 					"parent": "rightitem",
 					"pivot": [
-						0,
-						5,
+						-6,
+						24,
 						0
 					],
 					"cubes": [
 						{
 							"origin": [
-								-7,
+								-8,
 								12,
 								-2
 							],
 							"size": [
-								3,
+								4,
 								12,
 								4
 							],
@@ -138,12 +138,12 @@
 						},
 						{
 							"origin": [
-								4,
+								-8,
 								12,
 								-2
 							],
 							"size": [
-								3,
+								4,
 								12,
 								4
 							],
@@ -159,9 +159,9 @@
 					"name": "totem_left_hand",
 					"parent": "rightitem",
 					"pivot": [
-						-1,
 						6,
-						-1
+						24,
+						0
 					],
 					"cubes": [
 						{
@@ -171,7 +171,7 @@
 								-2
 							],
 							"size": [
-								3,
+								4,
 								12,
 								4
 							],
@@ -182,12 +182,12 @@
 						},
 						{
 							"origin": [
-								-7,
+								4,
 								12,
 								-2
 							],
 							"size": [
-								3,
+								4,
 								12,
 								4
 							],
@@ -204,7 +204,7 @@
 					"parent": "rightitem",
 					"pivot": [
 						0,
-						-2,
+						12,
 						0
 					],
 					"cubes": [
@@ -248,7 +248,7 @@
 					"parent": "rightitem",
 					"pivot": [
 						0,
-						-2,
+						12,
 						0
 					],
 					"cubes": [

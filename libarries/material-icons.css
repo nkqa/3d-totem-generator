@@ -1,13 +1,8 @@
 /* Material Icons Round 图标字体（mdui-icon name="xxx--rounded" 使用）
    字体名必须保持 'Material Icons Round' —— mdui-icon 组件内部 span 硬编码该字体名；
-   字体文件全部走 Google Fonts 在线 CDN，不再依赖本地副本 */
-@font-face {
-    font-family: 'Material Icons Round';
-    font-style: normal;
-    font-weight: 400;
-    src: url('https://fonts.gstatic.com/s/materialiconsround/v109/LDItaoyNOAY6Uewc665JcIzCKsKc_M9flwmPq_HTTw.woff2') format('woff2');
-    font-display: block;
-}
+   字体文件全部走 Google Fonts 在线 CDN，不再依赖本地副本。
+   字体本身由 src/script/icon-font.js 用 FontFace API 加载（失败最多重试 10 次，成功后不再请求），
+   这里不写 @font-face，避免浏览器自行请求绕过重试机制。 */
 
 /* 字体图标基础样式：确保字形以 ligature 方式正常渲染 */
 .material-icons-round,

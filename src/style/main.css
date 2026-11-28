@@ -466,6 +466,72 @@ div.downloadPackage input::placeholder {
   color: #FFF8;
 }
 
+/* 用户名获取皮肤 */
+div.getSkin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #FFF8;
+  background-color: #0005;
+}
+
+div.getSkin > a {
+  flex: 0 0 100%;
+  margin-bottom: 5px;
+  text-align: center;
+}
+
+div.getSkin button {
+  position: relative;
+  height: 42px;
+  padding-left: 15px;
+  padding-right: 15px;
+  transition: 0.5s;
+  background-color: #FFF3;
+  outline: none;
+  border: none;
+  margin: 2.5px;
+  white-space: nowrap;
+}
+
+div.getSkin button:hover {
+  background-color: #FFF5;
+}
+
+div.getSkin button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+div.getSkin input {
+  color: #FFF;
+  font-family: minecraft;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 42px;
+  padding-left: 15px;
+  padding-right: 15px;
+  transition: 0.5s;
+  background-color: #FFF3;
+  outline: none;
+  border: none;
+  border-bottom: 1px solid #FFF;
+  top: 2.5px;
+  margin: 2.5px;
+}
+
+div.getSkin input:hover {
+  background-color: #FFF5;
+}
+
+div.getSkin input::placeholder {
+  color: #FFF8;
+}
+
 div.buttonStack {
   display: flex;
   position: absolute;

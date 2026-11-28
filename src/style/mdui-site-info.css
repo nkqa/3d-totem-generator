@@ -1,9 +1,49 @@
-/* ============================================================
-   右栏「网站信息」折叠区内容排版
-   （内容与原版 index.html 的网站信息下拉保持一致）
-   ============================================================ */
+/* 工作区之外的信息区与教程入口，保留原有内容及链接。 */
+.site-information {
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid var(--tt-outline-var);
+}
+
+.site-information > h2 {
+    margin: 0 0 12px;
+    font-family: var(--tt-mono);
+    font-size: 16px;
+}
+
+.information-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.info-disclosure {
+    min-width: 0;
+    border: 1px solid var(--tt-outline-var);
+    border-radius: var(--tt-radius-md);
+}
+
+.info-disclosure summary {
+    padding: 14px 18px;
+    color: var(--tt-primary);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.info-disclosure summary:hover {
+    background-color: var(--tt-surface-low);
+}
+
+.info-disclosure summary:focus {
+    outline: 2px solid var(--tt-primary);
+    outline-offset: 2px;
+}
+
 .info-body {
-    padding: 6px 2px 2px;
+    padding: 0 18px 14px;
+    overflow-wrap: break-word;
 }
 
 .info-title {

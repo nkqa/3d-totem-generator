@@ -32,7 +32,9 @@
         const profileResponse = await fetch(`https://api.minetools.eu/profile/${uuidInfo.id}`);
         if (!profileResponse.ok) throw new Error('无法获取该用户的皮肤资料');
         const profile = await profileResponse.json();
-        const textureUrl = profile.decoded?.textures?.SKIN?.url;
+        const decoded = profile && profile.decoded;
+        const textures = decoded && decoded.textures;
+        const textureUrl = textures && textures.SKIN ? textures.SKIN.url : undefined;
         if (!textureUrl) throw new Error(`${name} 尚未设置 Java 版皮肤`);
         return fetchSkinPng(textureUrl.replace(/^http:\/\//, 'https://'));
     };

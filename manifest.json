@@ -1,0 +1,16 @@
+{
+  "name": "MC 3D 图腾生成",
+  "short_name": "3dtt",
+  "start_url": "/tools/3dtotem/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "description": "3D Totem PWA",
+  "icons": [
+    {
+      "src": "/tools/3dtotem/favicon.ico",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
+}

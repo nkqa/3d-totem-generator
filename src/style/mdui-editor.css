@@ -3,7 +3,8 @@
    （skin-editor.js 用 mdui-dialog 原生 open 属性控制 #skinEditorDialog）
    ============================================================ */
 mdui-dialog.editor-dialog::part(overlay) {
-    background-color: rgb(var(--mdui-color-surface) / 72%);
+    background-color: rgba(var(--mdui-color-surface), 0.72);
+    -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
 }
 
@@ -50,8 +51,8 @@ mdui-dialog.editor-dialog::part(body) {
     /* 像素网格底纹 */
     background-color: var(--tt-surface-highest);
     background-image:
-        linear-gradient(45deg, rgb(var(--mdui-color-on-surface) / 5%) 25%, transparent 25%, transparent 75%, rgb(var(--mdui-color-on-surface) / 5%) 75%),
-        linear-gradient(45deg, rgb(var(--mdui-color-on-surface) / 5%) 25%, transparent 25%, transparent 75%, rgb(var(--mdui-color-on-surface) / 5%) 75%);
+        linear-gradient(45deg, rgba(var(--mdui-color-on-surface), 0.05) 25%, transparent 25%, transparent 75%, rgba(var(--mdui-color-on-surface), 0.05) 75%),
+        linear-gradient(45deg, rgba(var(--mdui-color-on-surface), 0.05) 25%, transparent 25%, transparent 75%, rgba(var(--mdui-color-on-surface), 0.05) 75%);
     background-size: 28px 28px;
     background-position: 0 0, 14px 14px;
 }
@@ -77,19 +78,22 @@ mdui-dialog.editor-dialog::part(body) {
 /* 像素绘制命中层（skin-editor.js：#imagePixelSelected） */
 .pixel-selected {
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
 }
 
 /* 悬停预览格（skin-editor.js：#pixelHover，尺寸运行时写入） */
 .pixel-hover {
     position: absolute;
     display: none;
-    border: 1px solid rgb(255 255 255 / 88%);
-    background-color: rgb(255 255 255 / 32%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    background-color: rgba(255, 255, 255, 0.32);
     pointer-events: none;
 }
 
 /* 已点亮的发光像素（skin-editor.js 动态创建 name="lightPixel" 的 div） */
 .pixel-selected div[name="lightPixel"] {
-    outline: 1px solid rgb(0 255 255 / 22%);
+    outline: 1px solid rgba(0, 255, 255, 0.22);
 }

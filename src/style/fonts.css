@@ -1,0 +1,101 @@
+/* 界面字体：fusion-pixel 像素字体，按当前界面语言的区域字形切换。
+   html[data-font-lang] 由 src/i18n/i18n.js 在语言初始化与切换时写入：
+   ja / ja_cn（伪中国语）→ ja 字形；zh_hant / yue / lzh → zh_hant 字形；
+   ko → 简体字形 + 系统韩文字体；zh_hans 与列表外的语言 → zh_hans 字形（简体兜底）。
+   字体文件与映射与 mc-skin-wallpapers-creator/static/css/fonts.css 保持一致。 */
+
+/* ---- 主字体 ---- */
+@font-face {
+  font-family: 'FusionPixelJA';
+  src: url('https://cdn.jsdmirror.com/gh/nkqa/homepage@main/static/fonts/fusion-pixel-12px-proportional-ja.ttf.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'FusionPixelHans';
+  src: url('https://cdn.jsdmirror.com/gh/nkqa/homepage@main/static/fonts/fusion-pixel-12px-proportional-zh_hans.otf.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'FusionPixelHant';
+  src: url('https://cdn.jsdmirror.com/gh/nkqa/homepage@main/static/fonts/fusion-pixel-12px-proportional-zh_hant.otf.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* ---- 回退字体：主字体缺字时补全汉字与假名 ---- */
+@font-face {
+  font-family: 'FusionFallbackJA';
+  src: url('https://cdn.jsdmirror.com/gh/nkqa/homepage@main/static/fonts/Unifont-JP.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'FusionFallbackHans';
+  src: url('https://cdn.jsdmirror.com/gh/nkqa/homepage@main/static/fonts/Unifont-T.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'FusionFallbackHant';
+  src: url('https://cdn.jsdmirror.com/gh/nkqa/homepage@main/static/fonts/Unifont.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* 默认（未写入 data-font-lang 或语言不在列表内）走简体字形，避免首屏闪回系统字体。 */
+:root {
+  --fusion-pixel-font: 'FusionPixelHans', 'FusionFallbackHans', system-ui, "Microsoft YaHei", sans-serif;
+}
+:root[data-font-lang="ja"], :root[data-font-lang="ja_cn"] {
+  --fusion-pixel-font: 'FusionPixelJA', 'FusionFallbackJA', system-ui, "Microsoft YaHei", sans-serif;
+}
+:root[data-font-lang="zh_hant"], :root[data-font-lang="yue"], :root[data-font-lang="lzh"] {
+  --fusion-pixel-font: 'FusionPixelHant', 'FusionFallbackHant', system-ui, "Microsoft YaHei", sans-serif;
+}
+:root[data-font-lang="zh_hans"] {
+  --fusion-pixel-font: 'FusionPixelHans', 'FusionFallbackHans', system-ui, "Microsoft YaHei", sans-serif;
+}
+/* 韩语：像素字体与回退字体都没有谚文字形，交给系统韩文字体渲染。 */
+:root[data-font-lang="ko"] {
+  --fusion-pixel-font: 'FusionPixelHans', 'FusionFallbackHans', 'Malgun Gothic', system-ui, "Microsoft YaHei", sans-serif;
+}
+
+/* 图标字体与壁纸站一致：Material Symbols Outlined；不受像素正文字体规则影响 */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 所有可见文字统一使用当前语言的像素字体：
+   标题、正文、表单控件、强调与表格文字都显式声明，避免组件自带的 font-family 把标题漏掉；
+   图标字体（Material Symbols Outlined）与等宽代码另有声明，不受这条规则影响。
+   字体栈末尾保留 system-ui + sans-serif，字体文件缺失时回退到系统字体。 */
+html,
+body,
+h1, h2, h3, h4, h5, h6,
+p, span, a, li, dt, dd, blockquote, figcaption,
+label, legend, summary,
+button, input, textarea, select, option, optgroup,
+strong, b, em, i, small, mark, del, ins, sub, sup,
+th, td, caption {
+  font-family: var(--fusion-pixel-font);
+}
+
+/* 界面正文应用像素字体。
+   像素字体没有多级字重，固定 normal 防止浏览器合成加粗导致字形发虚；
+   图标字体与画布字体各自声明 font-family，不受影响。 */
+body {
+  font-family: var(--fusion-pixel-font);
+  font-weight: normal;
+}
+button, input, textarea, select {
+  font-family: var(--fusion-pixel-font);
+  font-weight: normal;
+}

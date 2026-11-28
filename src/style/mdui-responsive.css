@@ -1,13 +1,28 @@
 /* ============================================================
-   响应式：集中管理所有断点（1050 / 860 / 640）
+   响应式：与基准共用 1050 / 720 断点
    ============================================================ */
 @media (max-width: 1050px) {
     .workspace {
-        grid-template-columns: minmax(0, 1fr) 320px;
+        grid-template-columns: minmax(0, 1fr) 250px;
     }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 720px) {
+    :root {
+        --tt-gutter: 12px;
+        --tt-stack-gap: 12px;
+        --tt-card-pad-x: 12px;
+        --tt-card-pad-y: 12px;
+    }
+
+    .information-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .site-information {
+        margin-top: 20px;
+    }
     /* 窄屏收成单栏：右栏取消粘性，按文档顺序跟在左栏后（参考项目 720px 断点） */
     .workspace {
         grid-template-columns: minmax(0, 1fr);
@@ -16,26 +31,44 @@
     .side-column {
         position: static;
     }
-}
 
-@media (max-width: 640px) {
     mdui-top-app-bar.top-bar {
         min-height: 56px;
-        gap: 8px;
-        padding: 8px 12px;
+        gap: 10px;
+        padding: 10px 12px;
     }
 
     mdui-top-app-bar.top-bar mdui-top-app-bar-title {
-        font-size: 16px;
+        font-size: 18px;
+    }
+
+    .topbar-actions mdui-button[icon-only] {
+        flex-basis: 36px;
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
+    }
+
+    .topbar-actions mdui-button[icon-only]::part(button) {
+        width: 36px;
+        min-width: 36px;
+        max-width: 36px;
+        height: 36px;
+    }
+
+    .topbar-actions mdui-button[icon-only] .material-symbols-outlined {
+        width: 20px;
+        height: 20px;
+        font-size: 20px;
     }
 
     .page {
-        padding: 28px 12px 32px;
+        padding: 16px var(--tt-gutter);
     }
 
     .intro {
         display: block;
-        margin-bottom: 24px;
+        margin-bottom: 16px;
     }
 
     .intro h1 {
@@ -44,14 +77,14 @@
     }
 
     mdui-card.section {
-        gap: 18px;
-        padding: 22px 20px;
+        gap: 12px;
+        padding: var(--tt-card-pad-y) var(--tt-card-pad-x);
     }
 
-    .section-head mdui-icon {
-        width: 40px;
-        height: 40px;
-        font-size: 22px;
+    .section-head .material-symbols-outlined {
+        width: 24px;
+        height: 24px;
+        font-size: 24px;
     }
 
     .section-head h2 {
@@ -70,12 +103,32 @@
         width: 100%;
     }
 
+    /* 来源 / 版本下拉在窄屏独占一行时占满整行，与下方输入框/按钮对齐 */
+    .row mdui-select#getSkinSite,
+    .row mdui-select#getSkinEdition {
+        width: 100%;
+    }
+
     /* 平台信息行例外：上面的 .row column 化是为输入框/按钮设计的，
        平台信息（图标 + 文字）必须保持横排，否则会被竖着堆成三行（实测复现）。 */
     .row.platform-row {
         flex-direction: row;
         align-items: center;
         align-self: flex-start;
+    }
+
+    /* 模型风格行例外：图标 + 文字必须保持一行，chip 组在放不下时整体换行 */
+    .row.model-style-row {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    /* 动作行同理：图标 + 文字保持一行 */
+    .row.model-pose-row {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
     }
 
     /* 皮肤项改为两行布局：预览 + 名称 / 选项行 */
@@ -88,7 +141,7 @@
         gap: 12px 14px;
     }
 
-    .skin-items img#skinPreview {
+    .skin-items #skinPreview {
         width: 72px;
         height: 72px;
     }

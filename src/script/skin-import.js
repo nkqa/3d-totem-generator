@@ -12,7 +12,7 @@
 const importPngSkin = async (data, name) => {
     ImageHandle.getImageData(data, async (imageData, size) => {
         if (!([64, 128].includes(size.width) && [64, 128].includes(size.height))) {
-            toast(`${name} 的尺寸不受支持（仅支持 64×64 / 128×128）`);
+            toast(t('sizeUnsupported', { name }));
             return;
         }
         const isSize64 = size.width === 64;
@@ -43,7 +43,7 @@ const importPackFile = async (data, name) => {
         const zip = await new JSZip().loadAsync(blob);
         const manifest = JSON.parse(await zip.file('manifest.json').async('string'));
         if (!(manifest.header.version[0] >= 2)) {
-            toast('您只可以上传 2.0.0 版本的资源包');
+            toast(t('packVersionUnsupported'));
             return;
         }
         // 清空旧列表（与原版一致）
@@ -74,15 +74,50 @@ const importPackFile = async (data, name) => {
                 reader.readAsDataURL(textureBlob);
             });
 
-            const hasSlim = skinFolder.folder('attachables').file('totem.json') !== null;
+            // 从 subpack 的覆盖文件还原手臂类型：
+            // attachable 的 geometry 能看出手臂类型（无覆盖＝细手臂默认）
+            const attachablesFolder = skinFolder.folder('attachables');
+            const attachableFile = attachablesFolder ? attachablesFolder.file('totem.json') : null;
+
+            let isSmallHand = true;
+            if (attachableFile) {
+                const attachable = JSON.parse(await attachableFile.async('string'));
+                const identifier = ((attachable['minecraft:attachable'] || {}).description || {}).geometry
+                    ? attachable['minecraft:attachable'].description.geometry.totem_left
+                    : '';
+                isSmallHand = String(identifier).indexOf('_slim_') !== -1;
+            }
+
             const skinID = randomSkinID();
-            addSkin(skinURL, textureURL.split(',')[1], subName, hasSlim, img.width === 64, skinID);
+            addSkin(skinURL, textureURL.split(',')[1], subName, isSmallHand, img.width === 64, skinID);
             // 导入的皮肤包不含原始展开图像素，禁用重建（切手臂时保留原贴图）
             skinData[skinID].rawImageData = null;
         }
+
+        // 从根 attachable 还原模型风格：asa_baby_* / asa_chibi_* / asa_slim_*|asa_small_*
+        let importedStyle = null;
+        let importedPose = null;
+        const rootAttachableFile = zip.folder('attachables') ? zip.folder('attachables').file('totem.json') : null;
+        if (rootAttachableFile) {
+            try {
+                const rootAttachable = JSON.parse(await rootAttachableFile.async('string'));
+                const geometry = ((rootAttachable['minecraft:attachable'] || {}).description || {}).geometry || {};
+                const identifier = String(geometry.totem_left || geometry.totem_right || '');
+                if (identifier.indexOf('geometry.asa_baby') === 0) importedStyle = 'baby';
+                else if (identifier.indexOf('geometry.asa_chibi') === 0) importedStyle = 'chibi';
+                else if (identifier.indexOf('geometry.asa_') === 0) importedStyle = 'standard';
+                if (identifier.indexOf('_sit_totem_') !== -1) importedPose = 'sitting';
+                else if (identifier.indexOf('_friendswine_totem_') !== -1) importedPose = 'friendswine';
+                else if (identifier.indexOf('_totem_') !== -1) importedPose = 'standing';
+            } catch (error) {
+                // 外部包或旧包没有可读的根 attachable，保持当前风格
+            }
+        }
+        if (importedStyle && typeof applyModelStyle === 'function') applyModelStyle(importedStyle);
+        if (importedPose && typeof applyModelPose === 'function') applyModelPose(importedPose);
         updateSkinCounter();
     } catch (error) {
-        toast(`皮肤包导入失败：${error.message || error}`);
+        toast(t('packImportFailed', { reason: error.message || error }));
     }
 };
 

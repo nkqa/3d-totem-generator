@@ -1,7 +1,7 @@
 {
     "format_version": 2,
     "header": {
-        "description": "3D 自定义图腾创造由 Asaki Yuki\n版本: 2.0.0",
+        "description": "3D 自定义图腾，由 www.mcneko.com/tools/3dtotem 生成\n版本: 2.0.0",
         "name": "",
         "uuid": "",
         "version": [
@@ -29,9 +29,9 @@
     "subpacks": [],
     "metadata": {
         "authors": [
-            "Asaki Zuki"
+            "Asaki Zuki/MCNeko.com"
         ],
         "license": "MIT",
-        "url": "https://3dtotem.mcneko.com"
+        "url": "https://www.mcneko.com/tools/3dtotem"
     }
 }
