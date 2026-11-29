@@ -80,6 +80,7 @@
   "downloadExport": "Unduh dan ekspor",
   "uploadFirst": "Unggah gambar skin terlebih dahulu sebelum mengunduh",
   "defaultPackSuffix": "-Totem 3D",
+  "packDescription": "Totem 3D kustom dibuat dengan www.mcneko.com/tools/3dtotem\nVersi: 3.0.0",
   "exportFailed": "Ekspor gagal. Coba lagi nanti atau gunakan browser lain.",
   "exportWebViewHint": "Browser ini (WebView) tidak dapat mempertahankan nama file. Setelah mengunduh, ganti nama file .bin menjadi {filename}.",
   "packVersionUnsupported": "Resource pack versi 2.0.0 atau lebih tinggi dapat diunggah",

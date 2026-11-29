@@ -80,6 +80,7 @@
   "downloadExport": "下載並匯出",
   "uploadFirst": "請先上載一張皮膚展開圖再下載",
   "defaultPackSuffix": "-3D圖騰",
+  "packDescription": "3D 自訂圖騰，由 www.mcneko.com/tools/3dtotem 生成\n版本: 3.0.0",
   "exportFailed": "匯出失敗，請遲啲再試或者換個瀏覽器",
   "exportWebViewHint": "呢個瀏覽器（WebView）留唔到檔名，下載完將 .bin 改名做 {filename} 就得",
   "packVersionUnsupported": "你只可以上載 2.0.0 或更高版本嘅資源包",

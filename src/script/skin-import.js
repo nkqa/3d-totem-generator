@@ -146,7 +146,6 @@ const importPackFile = async (data, name) => {
         const bucketSkinFiles = Object.keys(zip.files).filter((path) => /^textures\/entity\/totem \[ Skin Player \] By Ancxliy\/[^/]+\.png$/i.test(path));
         const skinEntries = [];
         if (importedBucketPack) {
-            skinOptions.packname = manifest.header.name || skinOptions.packname;
             for (const path of bucketSkinFiles) {
                 const blob = await zip.file(path).async('blob');
                 const dataUrl = await new Promise((resolve) => {

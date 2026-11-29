@@ -1,4 +1,4 @@
-﻿﻿﻿{
+﻿﻿﻿﻿{
   "title": "鉱芸 三次元 図騰生成",
   "qqGroup": "QQ群組",
   "moreTools": "他工具",
@@ -80,6 +80,7 @@
   "downloadExport": "取得兼輸出",
   "uploadFirst": "先皮肌展開図上伝後取得願",
   "defaultPackSuffix": "-三次元図騰",
+  "packDescription": "3D 自定义图腾，由 www.mcneko.com/tools/3dtotem 生成\n版本: 3.0.0",
   "exportFailed": "図騰包輸出失敗、後再試又閲覧機能替換願",
   "exportWebViewHint": "当内蔵閲覧器文件名保持不可、取得後綴 {filename} 改願",
   "packVersionUnsupported": "2.0.0 以上版素材包上伝可能",

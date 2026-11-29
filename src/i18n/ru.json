@@ -80,6 +80,7 @@
   "downloadExport": "Скачать и экспортировать",
   "uploadFirst": "Сначала загрузите изображение скина",
   "defaultPackSuffix": "-3D тотем",
+  "packDescription": "3D-тотем, созданный на www.mcneko.com/tools/3dtotem\nВерсия: 3.0.0",
   "exportFailed": "Не удалось экспортировать. Повторите попытку позже или используйте другой браузер.",
   "exportWebViewHint": "Этот браузер (WebView) не сохраняет имя файла. После скачивания переименуйте файл .bin в {filename}.",
   "packVersionUnsupported": "Можно загружать наборы ресурсов версии 2.0.0 и выше",

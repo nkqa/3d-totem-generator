@@ -80,6 +80,7 @@
   "downloadExport": "ダウンロードして書き出す",
   "uploadFirst": "ダウンロードする前にスキン画像をアップロードしてください",
   "defaultPackSuffix": "-3Dトーテム",
+  "packDescription": "3Dカスタムトーテム（www.mcneko.com/tools/3dtotem 製）\nバージョン: 3.0.0",
   "exportFailed": "エクスポートに失敗しました。しばらくしてから再度お試しいただくか、別のブラウザをご利用ください",
   "exportWebViewHint": "このブラウザ（WebView）ではファイル名を保持できません。ダウンロード後に .bin を {filename} に名前変更してください",
   "packVersionUnsupported": "バージョン 2.0.0 以上のリソースパックのみアップロードできます",

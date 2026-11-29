@@ -189,7 +189,7 @@
 
     // ---------- 词典加载 ----------
     // 文案改动后递增，避免浏览器沿用旧词典缓存。
-    const DICTIONARY_VERSION = 5;
+    const DICTIONARY_VERSION = 6;
     async function loadDictionaryFile(code) {
         const url = new URL(`${sourceLanguage(code)}.json?v=${DICTIONARY_VERSION}`, DICTIONARY_BASE);
         const response = await fetch(url);

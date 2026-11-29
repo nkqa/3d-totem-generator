@@ -302,6 +302,8 @@ const exportBucketTotemPack = async () => {
     if (manifest.header) {
         manifest.header.name = packname;
         manifest.header.uuid = uuid;
+        // 描述与普通模式一致，按当前界面语言生成
+        manifest.header.description = t('packDescription');
         // 版本号与其它模式导出的包保持一致（bedrockSrc/packs/manifest.json）
         manifest.header.version = [3, 0, 0];
         manifest.header.min_engine_version = normalizePackVersion(manifest.header.min_engine_version, [1, 21, 0]);
@@ -357,7 +359,8 @@ const exportBucketTotemPack = async () => {
 
     const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
     const filename = `${packname}.mcpack`;
-    saveBlob(blob, filename);
+    // application/octet-stream 让浏览器保留 .mcpack 扩展名，与普通模式一致
+    saveBlob(new Blob([blob], { type: 'application/octet-stream' }), filename);
     if (isAndroidWebView()) notifyWebViewFileName(filename);
 };
 
@@ -432,6 +435,7 @@ const buildPack = async () => {
                     });
                     data.header.name = packname;
                     data.header.uuid = uuid;
+                    data.header.description = t('packDescription');
                     return JSON.stringify(data);
                 },
                 animations,
