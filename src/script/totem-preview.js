@@ -16,7 +16,7 @@ const TOTEM_PREVIEW_CAMERA = { yaw: 30, pitch: 8, fov: 32, margin: 1.2 };
  * Friendswine 动作基于坐姿叠加果冻压扁/回弹与整体自转，取景同样从侧前方看。
  */
 const TOTEM_PREVIEW_CAMERAS = {
-    bucket: { yaw: 0, pitch: 16, fov: 32, margin: 1.2 },
+    bucket: { yaw: 30, pitch: 16, fov: 32, margin: 1.6 },
     sitting: { yaw: 58, pitch: 20, fov: 32, margin: 1.15 },
     friendswine: { yaw: 58, pitch: 20, fov: 38, margin: 1.45 }
 };
@@ -39,7 +39,9 @@ const TOTEM_PREVIEW_MODELS = {
     chibiSlimSit: 'chibi_slim_totem_left_sit.geo.json',
     chibiFriendswine: 'chibi_totem_left_friendswine.geo.json',
     chibiSlimFriendswine: 'chibi_slim_totem_left_friendswine.geo.json',
-    bucket: '../water-bucket-totem/source/models/entity/Ancxliy1.json'
+    bucket: '../water-bucket-totem/source/models/entity/Ancxliy1.json',
+    bucketPlayerWide: '../water-bucket-totem/source/models/entity/Ancxliy3.json',
+    bucketPlayerSlim: '../water-bucket-totem/source/models/entity/Ancxliy4.json'
 };
 
 const totemPreviewGeometries = new Map();
@@ -117,6 +119,23 @@ const loadTotemPreviewTexture = (base64) => {
         }));
     }
     return totemPreviewTextures.get(base64);
+};
+
+/** 水桶本体贴图（textures/entity/bucket.png），与人物皮肤贴图分开加载 */
+const BUCKET_PREVIEW_TEXTURE_PATH = '../water-bucket-totem/source/textures/entity/bucket.png';
+let bucketPreviewTexturePromise = null;
+const loadBucketPreviewTexture = () => {
+    if (!bucketPreviewTexturePromise) {
+        bucketPreviewTexturePromise = fetch(`./bedrockSrc/model/${BUCKET_PREVIEW_TEXTURE_PATH}?v=${TOTEM_GEOMETRY_VERSION}`)
+            .then((response) => response.arrayBuffer())
+            .then((buffer) => {
+                const bytes = new Uint8Array(buffer);
+                let binary = '';
+                for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+                return loadTotemPreviewTexture(btoa(binary));
+            });
+    }
+    return bucketPreviewTexturePromise;
 };
 
 /**
@@ -205,27 +224,38 @@ const drawTotemPreview = (canvas, geometry, texture, camera, animation, animated
 const renderTotemPreview = (canvas, entry) => {
     if (!canvas || !entry || typeof BedrockSkin === 'undefined') return;
     if (skinOptions.modelPose === 'in-bucket') {
-        const bucketTexture = entry.bucketTexture || entry.data;
-        const textureSource = typeof bucketTexture === 'string' && bucketTexture.indexOf('base64,') !== -1
-            ? bucketTexture.slice(bucketTexture.indexOf('base64,') + 7)
-            : (typeof bucketTexture === 'string' ? bucketTexture : '');
-        if (textureSource) {
-            loadTotemPreviewGeometry('bucket').then((geometry) => loadTotemPreviewTexture(textureSource).then((texture) => {
-                if (!canvas.isConnected) return;
-                const image = BedrockSkin.render({
-                    texture,
-                    geometry,
-                    size: TOTEM_PREVIEW_SIZE,
-                    camera: TOTEM_PREVIEW_CAMERAS.bucket
-                });
-                canvas.width = image.width;
-                canvas.height = image.height;
-                const context = canvas.getContext('2d');
-                const pixels = context.createImageData(image.width, image.height);
-                pixels.data.set(image.data);
-                context.putImageData(pixels, 0, 0);
-            })).catch(() => {});
-        }
+        const textureSource = totemPreviewTextureSource(entry);
+        if (!textureSource) return;
+        const playerModel = entry.smallHand ? 'bucketPlayerSlim' : 'bucketPlayerWide';
+        Promise.all([
+            loadTotemPreviewGeometry('bucket'),
+            loadTotemPreviewGeometry(playerModel),
+            loadBucketPreviewTexture(),
+            loadTotemPreviewTexture(textureSource)
+        ]).then((results) => {
+            if (!canvas.isConnected) return;
+            const bucketGeometry = results[0];
+            const playerGeometry = results[1];
+            const bucketTexture = results[2];
+            const skinTexture = results[3];
+            // 人物几何改名成 animated 前缀，作为第二层用皮肤贴图叠到水桶上；
+            // identifier 必须指向水桶本体，否则库会按体积挑中人物几何当主体。
+            const playerLayer = playerGeometry.map((geo) => ({ ...geo, identifier: 'geometry.animated_32x32_bucket_player' }));
+            const image = BedrockSkin.render({
+                texture: bucketTexture,
+                geometry: bucketGeometry.concat(playerLayer),
+                identifier: 'geometry.ancxliy.bucket',
+                size: TOTEM_PREVIEW_SIZE,
+                camera: TOTEM_PREVIEW_CAMERAS.bucket,
+                animated: [{ type: 2, texture: skinTexture }]
+            });
+            canvas.width = image.width;
+            canvas.height = image.height;
+            const context = canvas.getContext('2d');
+            const pixels = context.createImageData(image.width, image.height);
+            pixels.data.set(image.data);
+            context.putImageData(pixels, 0, 0);
+        }).catch(() => {});
         return;
     }
     const textureSource = totemPreviewTextureSource(entry);
