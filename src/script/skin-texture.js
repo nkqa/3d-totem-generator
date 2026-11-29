@@ -4,6 +4,105 @@
  */
 'use strict';
 
+/**
+ * dataURL → 字节数组（用于按内容判断文件头，而非扩展名/MIME）。
+ * 参考 minecraft-skin-pack-creator 的 PNG 魔数检测。
+ */
+const dataUrlToBytes = (dataUrl) => {
+    const comma = dataUrl.indexOf(',');
+    const meta = dataUrl.slice(5, comma).toLowerCase();
+    const body = dataUrl.slice(comma + 1);
+    const binary = /;base64/i.test(meta) ? atob(body) : decodeURIComponent(body);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+};
+
+/** PNG 文件头魔数：89 50 4E 47 */
+const isPngBytes = (bytes) => bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+
+/** 判断 dataURL 的真实内容是否为 PNG（按魔数，不看扩展名或 MIME） */
+const isPngDataUrl = (dataUrl) => {
+    try { return typeof dataUrl === 'string' && dataUrl.startsWith('data:') && isPngBytes(dataUrlToBytes(dataUrl)); }
+    catch { return false; }
+};
+
+/** 解码图片：Safari 14.1 无 createImageBitmap 时回退 <img> blob URL */
+const decodeImage = (blob) => {
+    if (typeof createImageBitmap === 'function') return createImageBitmap(blob);
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image decode failed')); };
+        img.src = url;
+    });
+};
+
+/**
+ * 任意图片 dataURL 重编码为 PNG：canvas 原尺寸绘制，保留透明通道。
+ * 参考 minecraft-skin-pack-creator index.html 的 toPngBytes。
+ */
+const ensurePngDataUrl = async (dataUrl) => {
+    if (isPngDataUrl(dataUrl)) return dataUrl;
+    const blob = await (await fetch(dataUrl)).blob();
+    const bitmap = await decodeImage(blob);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    canvas.getContext('2d').drawImage(bitmap, 0, 0);
+    if (typeof bitmap.close === 'function') bitmap.close();
+    const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(pngBlob);
+    });
+};
+
+/**
+ * 把任意正方形的像素数据按最近邻缩放成 64×64 基准。
+ * 图腾模型和物品图标都按 64 皮肤（16×16 图腾贴图）设计，
+ * 更大的皮肤若走 128 基准会生成 32×32 贴图，但模型 UV 只取 16×16，
+ * 导致图腾缩在左上角，因此这里统一归一到 64。
+ * @param {Uint8ClampedArray|Array} imageData RGBA 像素
+ * @param {number} sourceSize 原图边长
+ * @returns {{data: Array, size: number}}
+ */
+const normalizeSkinImageData = (imageData, sourceSize) => {
+    const targetSize = 64;
+    if (sourceSize === targetSize) return { data: Array.from(imageData), size: targetSize };
+
+    const output = Array.from({ length: targetSize * targetSize * 4 }, () => 0);
+    for (let y = 0; y < targetSize; y++) {
+        const sourceY = Math.min(sourceSize - 1, Math.floor(y * sourceSize / targetSize));
+        for (let x = 0; x < targetSize; x++) {
+            const sourceX = Math.min(sourceSize - 1, Math.floor(x * sourceSize / targetSize));
+            const sourceIndex = (sourceY * sourceSize + sourceX) * 4;
+            const targetIndex = (y * targetSize + x) * 4;
+            for (let channel = 0; channel < 4; channel++) output[targetIndex + channel] = imageData[sourceIndex + channel];
+        }
+    }
+    return { data: output, size: targetSize };
+};
+
+/**
+ * 检测粗/细手臂：遍历右臂 8×12 与左臂 8×12 区域，存在全透明像素即细手臂。
+ * @param {Uint8ClampedArray|Array} imageData 归一化后的 RGBA 像素
+ * @param {number} size 归一化边长（64 或 128）
+ */
+const detectSmallHand = (imageData, size) => {
+    const factor = size / 64;
+    let isSmallHand = false;
+    for (let i = 0; i < 48 * factor; i++) {
+        const isSecond = Math.floor(i / (2 * factor)) > (12 * factor - 1),
+            [x, y] = [i % (2 * factor), Math.floor(i / (2 * factor)) - isSecond * (12 * factor)];
+        if (isSmallHand = isSmallHand || (imageData[(((isSecond ? (20 * factor) : (52 * factor)) + y) * size + (isSecond ? (54 * factor) : (46 * factor)) + x) * 4 + 3] === 0)) break;
+    }
+    return isSmallHand;
+};
+
 /** 生成 size 大小的坐标网格，起点 startPos */
 const getPositionArray = (size = [1, 1], startPos = [0, 0]) =>
     Array.from({ length: size[1] }, (v, _) => Array.from({ length: size[0] }, (v, i) => [startPos[0] + i, startPos[1] + _]))

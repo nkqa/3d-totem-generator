@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-site-cache-v32';
+const CACHE_NAME = 'my-site-cache-v33';
 const urlsToCache = [
   '/',
   '/styles/main.css',

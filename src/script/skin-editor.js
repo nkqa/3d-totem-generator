@@ -23,11 +23,12 @@ const openSkinEditor = (entry) => {
     renderer.style.height = '100%';
     renderer.style.transform = 'translateX(-50%)translateY(-50%)';
 
-    const cell = (1 / (entry.skinSize ? 64 : 128)) * 100;
+    const skinPixelSize = entry.rawImageSize || (entry.skinSize ? 64 : 128);
+    const cell = (1 / skinPixelSize) * 100;
     hoverPixel.style.width = `calc(${cell}% - 2px)`;
     hoverPixel.style.height = `calc(${cell}% - 2px)`;
 
-    const pixelSize = entry.skinSize ? 64 : 128;
+    const pixelSize = skinPixelSize;
 
     const drawLight = (x, y, width, height, index) => {
         if (entry.lightPixel[`${index}`]) return;
@@ -82,7 +83,7 @@ if (editorDialog) {
         rendererWidth = 0, rendererHeight = 0,
         offsetCurrent = { x: 0, y: 0 };
 
-    const pixelSize = () => editorEntry ? (editorEntry.skinSize ? 64 : 128) : 64;
+    const pixelSize = () => editorEntry ? (editorEntry.rawImageSize || (editorEntry.skinSize ? 64 : 128)) : 64;
     const cellPercent = () => (1 / pixelSize()) * 100;
 
     const drawAt = (clientX, clientY) => {

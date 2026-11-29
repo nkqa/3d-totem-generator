@@ -150,3 +150,10 @@
         justify-content: flex-end;
     }
 }
+
+/* 与壁纸生成器保持一致：小屏整站缩到 94%，zoom 只改显示尺寸，不影响画布合成与导出像素。
+   全屏皮肤编辑器打开时取消整页缩放，避免四周留出空白。 */
+@media (max-width: 720px) {
+    html { zoom: .94; }
+    html:has(.editor-dialog[open]) { zoom: 1; }
+}

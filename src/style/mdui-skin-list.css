@@ -240,3 +240,155 @@ button.squareButton:active {
 .skin-items button.removeTotem:hover .material-symbols-outlined {
     color: var(--tt-on-error);
 }
+
+/* ===== 手持物品选择器（仅 baby 模式） ===== */
+.hand-item-section {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--tt-outline-var);
+    padding-top: 8px;
+    margin-top: 2px;
+}
+
+.hand-item-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.hand-item-label {
+    font-size: 13px;
+    color: var(--tt-on-surface-var);
+}
+
+.hand-item-thumb {
+    width: 32px;
+    height: 32px;
+    image-rendering: pixelated;
+    border: 1px solid var(--tt-outline-var);
+    border-radius: 4px;
+}
+
+.hand-item-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hand-item-pick {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.hand-item-pick::part(button) {
+    justify-content: flex-start;
+    text-align: left;
+}
+
+/* 手持物品选择对话框（参考 mc-achievement-generator） */
+.hand-item-dialog::part(panel) {
+    width: min(760px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    max-height: min(80vh, 720px);
+    max-height: min(80dvh, 720px);
+}
+
+.hand-item-dialog::part(body) {
+    /* 对话框 body 默认是 block，改成纵向 flex，让内部列表拿到确定高度后才能滚动 */
+    display: flex;
+    flex-direction: column;
+    padding-top: 0;
+    overflow: hidden;
+}
+
+.hand-item-dialog-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.hand-item-dialog-title {
+    min-width: 0;
+    font-size: var(--mdui-typescale-headline-small-size, 1.5rem);
+    font-weight: var(--mdui-typescale-headline-small-weight, 400);
+    line-height: 1.3;
+}
+
+.hand-item-dialog-close {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--tt-on-surface);
+    background: var(--tt-surface-high);
+    cursor: pointer;
+}
+
+.hand-item-dialog-close .material-symbols-outlined {
+    font-size: 20px;
+}
+
+.hand-item-dialog-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    /* 不用 height:100%（父级高度未显式指定时解析不到），靠 flex 撑满剩余空间 */
+    min-height: 0;
+}
+
+.hand-item-dialog-body .hand-item-controls {
+    flex: 0 0 auto;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--tt-outline-var);
+}
+
+.hand-item-controls .grow {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.hand-item-dialog .hand-item-results {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    margin-top: 8px;
+    border: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.hand-item-chip img {
+    width: 20px;
+    height: 20px;
+    image-rendering: pixelated;
+    object-fit: contain;
+}
+
+/* 懒加载哨兵：占满一行但不占高度，滚到附近时触发下一批渲染 */
+.hand-item-sentinel {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 1px;
+}
+
+@media (max-width: 640px) {
+    .hand-item-dialog::part(panel) {
+        width: calc(100vw - 20px);
+        max-width: calc(100vw - 20px);
+    }
+
+    .hand-item-dialog-body .hand-item-controls {
+        flex-wrap: wrap;
+    }
+}

@@ -54,11 +54,11 @@
         return fetchSkinPng(`https://textures.minecraft.net/texture/${skin.texture_id}`);
     };
 
-    // 尺寸校验，条件与 main.js 的 onSkinImported 保持一致（64×64 / 128×128）
+    // 尺寸校验：PNG 任意正方形均可导入
     const isSupportedSize = (data) => {
         const view = new DataView(data.buffer, data.byteOffset);
         const width = view.getUint32(16), height = view.getUint32(20);
-        return [64, 128].includes(width) && [64, 128].includes(height);
+        return width === height;
     };
 
     // 必须转成 data URL：main.js 导出时按 data.data.split(',')[1] 取 base64
@@ -77,7 +77,7 @@
         buttonText.innerText = '获取中...';
         try {
             const data = isBedrock ? await fetchBedrockSkin(name) : await fetchJavaSkin(name);
-            if (!isSupportedSize(data)) { alert(`${name} 的皮肤尺寸不受支持（仅支持 64×64 / 128×128）`); return; }
+            if (!isSupportedSize(data)) { alert(`${name} 的皮肤不是正方形图，无法导入`); return; }
             onSkinImported(await toDataURL(data), `${name}.png`);
         } catch (error) {
             alert(error.message || '获取皮肤失败，请检查网络');

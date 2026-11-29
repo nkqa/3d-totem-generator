@@ -1,4 +1,71 @@
 "use strict";
+/** dataURL → 字节数组（按内容判断文件头，而非扩展名/MIME） */
+const dataUrlToBytes = (dataUrl) => {
+    const comma = dataUrl.indexOf(',');
+    const meta = dataUrl.slice(5, comma).toLowerCase();
+    const body = dataUrl.slice(comma + 1);
+    const binary = /;base64/i.test(meta) ? atob(body) : decodeURIComponent(body);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+};
+/** PNG 文件头魔数：89 50 4E 47 */
+const isPngBytes = (bytes) => bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+/** 判断 dataURL 真实内容是否为 PNG */
+const isPngDataUrl = (dataUrl) => {
+    try { return typeof dataUrl === 'string' && dataUrl.startsWith('data:') && isPngBytes(dataUrlToBytes(dataUrl)); }
+    catch { return false; }
+};
+/** 解码图片：Safari 14.1 无 createImageBitmap 时回退 <img> blob URL */
+const decodeImage = (blob) => {
+    if (typeof createImageBitmap === 'function') return createImageBitmap(blob);
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image decode failed')); };
+        img.src = url;
+    });
+};
+/** 任意图片 dataURL 重编码为 PNG（canvas 原尺寸 + 透明通道保留） */
+const ensurePngDataUrl = async (dataUrl) => {
+    if (isPngDataUrl(dataUrl)) return dataUrl;
+    const blob = await (await fetch(dataUrl)).blob();
+    const bitmap = await decodeImage(blob);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    canvas.getContext('2d').drawImage(bitmap, 0, 0);
+    if (typeof bitmap.close === 'function') bitmap.close();
+    const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(pngBlob);
+    });
+};
+
+/**
+ * 把任意正方形的像素数据按最近邻缩放成 64×64 基准。
+ * 图腾模型 UV 按 16×16 图腾贴图设计，大皮肤走 128 基准会缩到左上角，
+ * 因此所有尺寸统一归一到 64。
+ */
+const normalizeSkinImageData = (imageData, sourceSize) => {
+    const targetSize = 64;
+    if (sourceSize === targetSize) return { data: Array.from(imageData), size: targetSize };
+    const output = Array.from({ length: targetSize * targetSize * 4 }, () => 0);
+    for (let y = 0; y < targetSize; y++) {
+        const sourceY = Math.min(sourceSize - 1, Math.floor(y * sourceSize / targetSize));
+        for (let x = 0; x < targetSize; x++) {
+            const sourceX = Math.min(sourceSize - 1, Math.floor(x * sourceSize / targetSize));
+            const sourceIndex = (sourceY * sourceSize + sourceX) * 4;
+            const targetIndex = (y * targetSize + x) * 4;
+            for (let channel = 0; channel < 4; channel++) output[targetIndex + channel] = imageData[sourceIndex + channel];
+        }
+    }
+    return { data: output, size: targetSize };
+};
 /**
  * @typedef {import('../../libarries/quickElement')}
  * @typedef {import('../../libarries/jszip_object')}
@@ -310,19 +377,19 @@ const pasteImagePixel = (editImageArray, copyImageArray, editImgWidth, imgWidth,
     return editImageArray;
 }
 
-const onSkinImported = (data, name) => {
+const onSkinImported = async (data, name) => {
     const match = name.match(/\.[^/.]+$/g);
     const fTyp = match && match[0] ? match[0].toLowerCase() : '';
-    if (fTyp === '.png') ImageHandle.getImageData(data, (imageData, size) => {
-        if ([64, 128].includes(size.width) && [64, 128].includes(size.height)) {
-            const isSize64 = size.width === 64;
-            let isSmallHand = false;
-            for (let i = 0; i < 48 * isSize64; i++) {
-                const isSecond = Math.floor(i / (2 * isSize64)) > (12 * isSize64 - 1),
-                    [x, y] = [i % (2 * isSize64), Math.floor(i / (2 * isSize64)) - isSecond * (12 * isSize64)];
-                if (isSmallHand = isSmallHand || (imageData[(((isSecond ? (20 * isSize64) : (52 * isSize64)) + y) * (64 * isSize64) + (isSecond ? (54 * isSize64) : (46 * isSize64)) + x) * 4 + 3] === 0)) break;
-            };
-            
+    if (!['.mcpack', '.zip'].includes(fTyp)) {
+        let pngData;
+        try { pngData = await ensurePngDataUrl(data); }
+        catch (error) { return; }
+        ImageHandle.getImageData(pngData, (imageData, size) => {
+        if (size.width !== size.height) return;
+        const normalized = normalizeSkinImageData(imageData, size.width);
+        imageData = normalized.data;
+        const isSize64 = normalized.size === 64;
+        const isSmallHand = detectSmallHand(imageData, normalized.size);            
             ImageHandle.dataToImage(pasteImagePixel(Array.from({ length: (isSize64 ? 16 : 32) ** 2 * 4 }, () => 0), imageData, 16, 64,
                 getArrayOfPositon([
                     [ [ 6, 1 ], [ 9, 8 ] ],
@@ -363,18 +430,18 @@ const onSkinImported = (data, name) => {
                     ])
                 ],
             ), { width: 16, height: 16 }, base64 => 
-                addSkin(data, base64, name.replace(/\.[^/.]+$/g, ''), isSmallHand, isSize64)
+                addSkin(pngData, base64, name.replace(/\.[^/.]+$/g, ''), isSmallHand, isSize64)
             );
-        }
-    })
-    else if ([ '.mcpack', '.zip' ].includes(fTyp)) {
+        });
+    }
+    else {
         Object.keys(skinData).forEach(key => delete skinData[key]);
         fetch(data).then(res => res.blob()).then( v => {
             new JSZip().loadAsync(v).then(async zip => {
                 new CreateNode(GetElement.id('skin-items-container')).removeChild();
                 const manifest = await zip.file('manifest.json').async('string').then(v => v = JSON.parse(v));
                 if (!(manifest.header.version[0] >= 2)) {
-                    alert(`您只可以上传2.0.0版本的资源包`);
+                    alert(`您只可以上传 2.0.0 或更高版本的资源包`);
                     return;
                 } 
                 skinOptions.packname = manifest.header.name; GetElement.id('packName').value = skinOptions.packname;
@@ -387,12 +454,18 @@ const onSkinImported = (data, name) => {
                     _.readAsDataURL(skinData);
                     const img = new Image();
                     img.src = await new Promise(res => _.onload = e => res(e.target.result));
-                    const { src: totemData, width: totemSize } = img;
+                    const { src: totemData } = img;
                     await new Promise( res => img.onload = () => res());
                     _.readAsDataURL(textureData);
                     img.src = await new Promise(res => _.onload = e => res(e.target.result));
                     await new Promise( res => img.onload = () => res());
-                    addSkin(totemData, img.src.split(',')[1], name, skinFolder.folder('attachables').file('totem.json') !== null, totemSize === 64, folder_name);
+                    const skinDataURL = await new Promise(resolve => {
+                        ImageHandle.getImageData(totemData, (pixels, originalSize) => {
+                            if (originalSize.width !== originalSize.height) return null;
+                            addSkin(totemData, img.src.split(',')[1], name, skinFolder.folder('attachables').file('totem.json') !== null,
+                                normalizeSkinImageData(pixels, originalSize.width).size === 64, folder_name);
+                        });
+                    });
                 };
                 updateSkinCounter();
             })

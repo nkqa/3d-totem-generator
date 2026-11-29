@@ -1,11 +1,11 @@
 {
     "format_version": 2,
     "header": {
-        "description": "3D 自定义图腾，由 www.mcneko.com/tools/3dtotem 生成\n版本: 2.0.0",
+        "description": "3D 自定义图腾，由 www.mcneko.com/tools/3dtotem 生成\n版本: 3.0.0",
         "name": "",
         "uuid": "",
         "version": [
-            2,
+            3,
             0,
             0
         ],

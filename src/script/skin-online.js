@@ -55,17 +55,13 @@ const requestError = (error, site) => {
     return new Error(site ? t('siteUnreachable', { site }) : t('networkFailed'));
 };
 
-/** 下载 PNG 并校验魔数 */
+/** 下载皮肤图片字节（格式不限，后续统一转 PNG） */
 const fetchSkinPng = async (url, site) => {
     let response;
     try { response = await fetchWithTimeout(url); }
     catch (error) { throw requestError(error, site); }
     if (!response.ok) throw new Error(t('imageDownloadFailed', { status: response.status }));
-    const data = new Uint8Array(await response.arrayBuffer());
-    if (!(data[0] === 0x89 && data[1] === 0x50 && data[2] === 0x4e && data[3] === 0x47)) {
-        throw new Error(t('notPng'));
-    }
-    return data;
+    return new Uint8Array(await response.arrayBuffer());
 };
 
 // Java 版：MineTools 查 UUID → 官方纹理地址
@@ -140,11 +136,17 @@ const fetchSiteSkin = async (name, site) => {
     return fetchSkinPng(texture.replace(/^http:\/\//i, 'https://'), siteBase);
 };
 
-/** PNG 尺寸校验（读 IHDR 的 width/height 字段） */
-const isSupportedSize = (data) => {
-    const view = new DataView(data.buffer, data.byteOffset);
+/** 通用图片尺寸校验与转 PNG：浏览器解码后按 IHDR 判断，非正方形或无法解码都拒绝 */
+const prepareSkinImage = async (data) => {
+    const dataUrl = await toDataURL(data);
+    let pngDataUrl;
+    try { pngDataUrl = await ensurePngDataUrl(dataUrl); }
+    catch (error) { throw new Error(t('imageDecodeFailed', { name: 'skin' })); }
+    const bytes = await (await fetch(pngDataUrl)).arrayBuffer();
+    const view = new DataView(bytes);
     const width = view.getUint32(16), height = view.getUint32(20);
-    return [64, 128].includes(width) && [64, 128].includes(height);
+    if (width !== height) throw new Error(t('unsupportedSize', { name: 'skin' }));
+    return pngDataUrl;
 };
 
 /** Uint8Array → dataURL */
@@ -189,8 +191,7 @@ const getSkin = async () => {
         const data = isSite
             ? await fetchSiteSkin(name, site)
             : (isBedrock ? await fetchBedrockSkin(name) : await fetchJavaSkin(name));
-        if (!isSupportedSize(data)) { toast(t('unsupportedSize', { name })); return; }
-        onSkinImported(await toDataURL(data), `${name}.png`);
+        onSkinImported(await prepareSkinImage(data), `${name}.png`);
     } catch (error) {
         toast(error.message || t('getSkinFailed'));
     } finally {
