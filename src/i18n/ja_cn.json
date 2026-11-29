@@ -1,4 +1,4 @@
-﻿﻿﻿﻿{
+﻿{
   "title": "鉱芸 三次元 図騰生成",
   "qqGroup": "QQ群組",
   "moreTools": "他工具",
@@ -93,7 +93,7 @@
   "translatorName": "猫可愛",
   "community": "共同体: ",
   "sourceCode": "源: ",
-  "githubOriginal": "源庫（原文未訳）",
+  "githubOriginal": "GitHub（原版）",
   "github": "源庫",
   "whatIsTitle": "当站何物？",
   "whatIsText": "当站、貴方皮肌《鉱芸》内 三次元 図騰生成",
@@ -108,8 +108,6 @@
   "whyFailTitle": "何故上伝 / 取得不能？",
   "whyFailStep1": "1、当站支援任意大小 <span class=\"hl\">方形</span> 皮肌展開図",
   "whyFailStep2": "2、<span class=\"hl\">鉻</span>系閲覧機能使用願、例 <span class=\"hl\">谷歌、微軟縁、奇異鳥</span>",
-  "feedbackBefore": "他機能",
-  "feedbackLink": "原作者源庫報告願",
   "tipsTitle": "提示",
   "tipsText": "標準与細身選択時、白色選択中、黒色未選択",
   "footerFirst": "当站与魔賛、微軟公司無関係",
