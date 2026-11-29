@@ -24,7 +24,7 @@ const updateSkinCounter = () => {
  * @param {string} texture 图腾贴图 base64（不含前缀）
  * @param {string} name 皮肤名
  * @param {boolean} isSmallHand 细手臂
- * @param {boolean} isSize64 64×64 皮肤
+ * @param {boolean} isSize64 64/128 归一化基准（true=64）
  * @param {string} skinID 皮肤 ID
  */
 const addSkin = (data, texture, name, isSmallHand, isSize64, skinID = randomSkinID()) => {
@@ -34,7 +34,8 @@ const addSkin = (data, texture, name, isSmallHand, isSize64, skinID = randomSkin
         texture,
         smallHand: isSmallHand,
         skinSize: isSize64,
-        lightPixel: {}
+        lightPixel: {},
+        handItem: { id: 'totem_of_undying', source: 'vanilla', data: null }
     };
     updateSkinCounter();
 
@@ -53,6 +54,16 @@ const addSkin = (data, texture, name, isSmallHand, isSize64, skinID = randomSkin
             <button type="button" class="removeTotem squareButton" id="remove">
                 <mdui-tooltip content="删除皮肤" data-i18n-content="removeSkin"><span class="material-symbols-outlined">delete</span></mdui-tooltip>
             </button>
+        </div>
+        <div class="hand-item-section" data-hand-item-section>
+            <div class="hand-item-head">
+                <span class="hand-item-label" data-i18n="handItemLabel">手持物品</span>
+                <img class="hand-item-thumb" data-hand-item-thumb width="32" height="32" alt="" hidden>
+            </div>
+            <div class="hand-item-controls">
+                <mdui-button class="hand-item-pick" data-hand-item-pick variant="tonal" fullwidth><span class="material-symbols-outlined" slot="icon">search</span><span data-i18n="handItemPick">选择物品…</span></mdui-button>
+                <mdui-button-icon class="hand-item-clear" data-hand-item-clear variant="standard" aria-label="清空物品" data-i18n-aria-label="handItemClear"><span class="material-symbols-outlined">delete</span></mdui-button-icon>
+            </div>
         </div>
     `;
 
@@ -80,6 +91,49 @@ const addSkin = (data, texture, name, isSmallHand, isSize64, skinID = randomSkin
     // 命名写回
     nameInput.addEventListener('input', () => entry.name = nameInput.value);
 
+    // ---- 手持物品（仅 baby 模式显示，包级设置）----
+    const handSection = item.querySelector('[data-hand-item-section]');
+    const handThumb = item.querySelector('[data-hand-item-thumb]');
+    const handPick = item.querySelector('[data-hand-item-pick]');
+    const handClear = item.querySelector('[data-hand-item-clear]');
+
+    /** 根据当前 handItem 刷新缩略图 + 触发预览重绘 */
+    const refreshHandItem = async () => {
+        const handItem = getHandItem(entry);
+        const image = await resolveHandItemImage(handItem);
+        if (image) {
+            handThumb.src = image.src;
+            handThumb.hidden = false;
+        } else {
+            handThumb.removeAttribute('src');
+            handThumb.hidden = true;
+        }
+        renderTotemPreview(previewCanvas, entry);
+    };
+
+    /** 应用选择结果（内置物品 / 自定义图片 / 清空），刷新缩略图并关闭对话框 */
+    const applyHandItem = async (handItem) => {
+        entry.handItem = handItem;
+        await refreshHandItem();
+        closeHandItemDialog();
+    };
+
+    handPick.addEventListener('click', () => openHandItemDialog(entry, applyHandItem));
+
+    /** 清空 */
+    handClear.addEventListener('click', () => applyHandItem({ id: 'none', source: 'none', data: null }));
+
+    /** baby 形态 + 坐姿才显示；切走时保留配置，切回时恢复 */
+    const applyHandItemVisibility = () => {
+        const bucketInBucket = skinOptions.modelPose === 'in-bucket';
+        const visible = !bucketInBucket && skinOptions.modelStyle === 'baby' && skinOptions.modelPose === 'sitting';
+        handSection.style.display = visible ? '' : 'none';
+    };
+    applyHandItemVisibility();
+    item._applyHandItemVisibility = applyHandItemVisibility;
+    if (window.i18n) i18n.onLanguageChange(applyHandItemVisibility);
+    refreshHandItem();
+
     // 删除（带退场动画）
     item.querySelector('#remove').addEventListener('click', () => {
         delete skinData[skinID];
@@ -104,3 +158,163 @@ const addSkin = (data, texture, name, isSmallHand, isSize64, skinID = randomSkin
 // 计数 chip 由 JS 维护，切语言后重新渲染。注意别和静态 data-i18n 绑定混用，
 // 否则语言切换时会被重置成「没有皮肤」。
 if (window.i18n) i18n.onLanguageChange(updateSkinCounter);
+
+// ---------- 手持物品选择对话框 ----------
+let handItemDialogTarget = null;
+
+/** 打开物品选择对话框：记录当前皮肤与选择回调，清空搜索框并展示全部物品 */
+const openHandItemDialog = (entry, onPick) => {
+    handItemDialogTarget = onPick;
+    const dialog = $('handItemDialog');
+    const search = $('handItemDialogSearch');
+    search.value = '';
+    renderHandItemGrid('');    if (dialog) dialog.open = true;
+};
+
+/** 关闭物品选择对话框 */
+const closeHandItemDialog = () => {
+    const dialog = $('handItemDialog');
+    if (dialog) dialog.open = false;
+    handItemDialogTarget = null;
+};
+
+// ---------- 物品网格：分批懒加载（对齐 mc-achievement-generator 的 items.js） ----------
+const HAND_ITEM_PAGE_SIZE = 120;
+let handItemGridTicket = 0;
+let handItemResultList = [];
+let handItemRenderedCount = 0;
+// 哨兵：滚动到列表底部附近时触发下一批渲染，避免一次创建上千个 chip
+const handItemSentinel = document.createElement('div');
+handItemSentinel.className = 'hand-item-sentinel';
+handItemSentinel.setAttribute('aria-hidden', 'true');
+let handItemObserver = null;
+
+/** 创建单个物品 chip（图标 + 本地化名称，点击后回传选择结果） */
+const createHandItemChip = (candidate) => {
+    const chip = document.createElement('mdui-chip');
+    chip.className = 'hand-item-chip';
+    chip.selectable = false;
+    const icon = document.createElement('img');
+    icon.slot = 'icon';
+    icon.width = 20;
+    icon.height = 20;
+    icon.alt = '';
+    icon.loading = 'lazy';
+    icon.src = `./src/images/hand-items/${encodeURIComponent(candidate.id)}.png`;
+    icon.onerror = () => { icon.style.visibility = 'hidden'; };
+    const label = document.createElement('span');
+    label.textContent = handItemLabel(candidate);
+    chip.appendChild(icon);
+    chip.appendChild(label);
+    chip.addEventListener('click', () => {
+        if (handItemDialogTarget) {
+            handItemDialogTarget({ id: candidate.id, source: 'vanilla', data: null });
+        }
+    });
+    return chip;
+};
+
+/** 渲染下一批（最多 HAND_ITEM_PAGE_SIZE 个） */
+const renderHandItemBatch = () => {
+    const results = $('handItemDialogResults');
+    if (!results) return;
+    if (handItemRenderedCount >= handItemResultList.length) {
+        handItemSentinel.hidden = true;
+        return;
+    }
+    handItemSentinel.hidden = false;
+    const fragment = document.createDocumentFragment();
+    const end = Math.min(handItemResultList.length, handItemRenderedCount + HAND_ITEM_PAGE_SIZE);
+    for (let i = handItemRenderedCount; i < end; i++) {
+        fragment.appendChild(createHandItemChip(handItemResultList[i]));
+    }
+    handItemRenderedCount = end;
+    results.insertBefore(fragment, handItemSentinel);
+    if (handItemRenderedCount >= handItemResultList.length) {
+        handItemSentinel.hidden = true;
+    } else if (handItemObserver) {
+        // 重新 observe 让哨兵重新计算相交状态：布局刚变化时（如批量插入后）也能连续补齐，
+        // 直到内容超出一屏才等待下次滚动。
+        handItemObserver.unobserve(handItemSentinel);
+        handItemObserver.observe(handItemSentinel);
+    }
+};
+
+/** 渲染物品网格入口：重置分页、挂哨兵并渲染首批 */
+const renderHandItemGrid = async (query) => {
+    const results = $('handItemDialogResults');
+    if (!results) return;
+    const ticket = ++handItemGridTicket;
+    let items = [];
+    try { items = await searchHandItems(query || ''); }
+    catch (error) { items = []; }
+    // 期间又发起了新的渲染（如再次输入或切换语言）：丢弃这次结果，避免旧内容覆盖新内容
+    if (ticket !== handItemGridTicket) return;
+    handItemResultList = items;
+    handItemRenderedCount = 0;
+    results.innerHTML = '';
+    results.scrollTop = 0;
+    // 先解除再重新观察：重新插入的哨兵会重新触发一次初始回调，避免停在第一批
+    if (handItemObserver) handItemObserver.unobserve(handItemSentinel);
+    results.appendChild(handItemSentinel);
+    renderHandItemBatch();
+    if (typeof IntersectionObserver === 'function') {
+        if (!handItemObserver) {
+            handItemObserver = new IntersectionObserver((entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) renderHandItemBatch();
+            }, { root: results, rootMargin: '0px 0px 240px 0px' });
+        }
+        handItemObserver.observe(handItemSentinel);
+    }
+};
+
+/** 对话框事件绑定（只绑定一次） */
+(() => {
+    document.addEventListener('DOMContentLoaded', bindHandItemDialog);
+    if (document.readyState !== 'loading') bindHandItemDialog();
+})();
+
+let handItemDialogBound = false;
+function bindHandItemDialog() {
+    if (handItemDialogBound) return;
+    const dialog = $('handItemDialog');
+    const search = $('handItemDialogSearch');
+    const file = $('handItemDialogFile');
+    const upload = $('handItemDialogUpload');
+    const clear = $('handItemDialogClear');
+    const closeBtn = dialog && dialog.querySelector('[data-hand-item-dialog-close]');
+    if (!dialog || !search || !file || !upload || !clear) return;
+    handItemDialogBound = true;
+
+    search.addEventListener('input', () => renderHandItemGrid((search.value || '').trim()));
+    if (closeBtn) closeBtn.addEventListener('click', closeHandItemDialog);
+    upload.addEventListener('click', () => file.click());
+    clear.addEventListener('click', () => {
+        if (handItemDialogTarget) {
+            handItemDialogTarget({ id: 'none', source: 'none', data: null });
+        }
+    });
+    file.addEventListener('change', async () => {
+        const picked = file.files && file.files[0];
+        if (!picked) return;
+        try {
+            const data = await normalizeCustomHandItemFile(picked);
+            if (handItemDialogTarget) {
+                handItemDialogTarget({ id: 'custom', source: 'custom', data });
+            }
+        } catch (error) {
+            toast(t('handItemUploadFailed'));
+        }
+        file.value = '';
+    });
+}
+
+// 切语言时若物品对话框正开着，按新语言重新渲染物品名（名称来自 MC 官方语言文件）
+if (window.i18n) {
+    i18n.onLanguageChange(() => {
+        const dialog = $('handItemDialog');
+        if (!dialog || !dialog.open) return;
+        const search = $('handItemDialogSearch');
+        renderHandItemGrid(((search && search.value) || '').trim());
+    });
+}

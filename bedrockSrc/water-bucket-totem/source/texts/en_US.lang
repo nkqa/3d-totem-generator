@@ -1,0 +1,17 @@
+text.ancxliy.info=§lHow to install Skin on 3D Totem Player§r\n1. Extract the file resource pack first.\n2. Open the texture → entity → totem folder.\n3. Inside the folder are the alex.png and steve.png files.\n4. Select the skin you want to use, then:\n• If your skin is Slim (Alex), rename the skin file to alex.png.\n• If your skin is Wide/Classic (Steve), rename the skin file to steve.png.\n5. Overwrite (replace) the existing files in the folder.\n6. Save and activate the resource pack in Minecraft.
+text.ancxliy.projek=Automatically adapts the model to match your Minecraft skin.\n\nMy Totem Doll is compatible with XNova, Action & Stuff, and HMI Bedrock animation packs. It also works seamlessly without any of these animation packs installed.
+pack.name=§l3D My Totem Doll | By Ancxliy
+pack.description=Made by Ancxliy\nPlease share the official CurseForge link.\nTag TikTok account @Ancxliy if you post a review
+text.ancxliy.sosial=Ancxliy Social Media
+text.ancxliy.s1=§5Tiktok§r: [ @ancxliy ]
+text.ancxliy.s2=§4YouTube§r: [ @ancraff ]
+text.ancxliy.s3=§eOther Links§r: [ https://linktr.ee/ancxliy ]
+text.ancxliy.mod=Model Selection | By Ancxliy
+text.ancxliy.mod1=Bucket
+text.ancxliy.mod2=Flower Bucket
+text.ancxliy.mod3=Foot Wide
+text.ancxliy.mod4=Foot Slim
+text.ancxliy.tpatm=Textures Player Arm Totem Model
+text.ancxliy.tpatm1=Wide [ Steve ]
+text.ancxliy.tpatm2=Slim [ Alex ]
+text.ancxliy.warning=§cWarning§r\nThis project is officially published only by the original creator.\nPlease avoid downloading or sharing unofficial reuploads, as they may not contain the latest or authentic version. Thank you By Ancxliy.

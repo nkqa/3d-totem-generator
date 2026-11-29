@@ -1,0 +1,21 @@
+{
+  "format_version": 2,
+  "header": {
+    "description": "作者：Ancxliy 汉化：野鸡本机",
+    "name": "3D 水桶图腾",
+    "uuid": "6a15b412-212a-aa42-7f26-e62bc54d8e61",
+    "version": [3, 0, 0],
+    "min_engine_version": [1, 21, 50]
+  },
+  "modules": [
+    {
+      "description": "作者：Ancxliy",
+      "type": "resources",
+      "uuid": "6a95e4f2-221a-a2bb-b2a3-e6d16ce540ab",
+      "version": [0, 0, 1]
+    }
+  ],
+  "metadata": {
+    "authors": ["作者: Ancxliy"]
+  }
+}

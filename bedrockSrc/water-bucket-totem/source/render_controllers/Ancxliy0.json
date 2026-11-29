@@ -1,0 +1,55 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.ancxliy.mcngjr": {
+      "arrays": {
+        "textures": {
+          "Array.ncyhyp": [
+            "Texture.wide",
+            "Texture.slim"
+          ]
+        },
+        "geometries": {
+          "Array.qwerty": [
+            "Geometry.wide",
+            "Geometry.slim"
+          ]
+        }
+      },
+      "geometry": "Array.qwerty[v.psjlus]",
+      "textures": [
+        "Array.ncyhyp[v.psjlus]"
+      ]
+    },
+    "controller.render.ancxliy.pjrmex": {
+      "arrays": {
+        "textures": {
+          "Array.ncyhyp": [
+            "Texture.bucket",
+            "Texture.flower",
+            "Texture.wide",
+            "Texture.slim"
+          ]
+        },
+        "geometries": {
+          "Array.qwerty": [
+            "Geometry.bucket",
+            "Geometry.flower",
+            "Geometry.foot_wide",
+            "Geometry.foot_slim"
+          ]
+        }
+      },
+      "geometry": "Array.qwerty[v.lrwhsj]",
+      "textures": [
+        "Array.ncyhyp[v.lrwhsj]",
+        "texture.enchanted"
+      ],
+      "materials": [
+        {
+          "*": "variable.is_enchanted?material.enchanted:material.default"
+        }
+      ]
+    }
+  }
+}

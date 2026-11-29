@@ -5,30 +5,29 @@
 'use strict';
 
 /**
- * 导入 PNG 皮肤展开图
+ * 导入皮肤展开图（任意浏览器可解码的图片格式，内部统一转 PNG）
  * @param {string} data 皮肤 dataURL
  * @param {string} name 文件名
  */
 const importPngSkin = async (data, name) => {
-    ImageHandle.getImageData(data, async (imageData, size) => {
-        if (!([64, 128].includes(size.width) && [64, 128].includes(size.height))) {
+    let pngData;
+    try { pngData = await ensurePngDataUrl(data); }
+    catch (error) { toast(t('imageDecodeFailed', { name })); return; }
+    ImageHandle.getImageData(pngData, async (imageData, size) => {
+        if (size.width !== size.height) {
             toast(t('sizeUnsupported', { name }));
             return;
         }
-        const isSize64 = size.width === 64;
+        const normalized = normalizeSkinImageData(imageData, size.width);
+        const skinImageData = normalized.data;
+        const isSize64 = normalized.size === 64;
 
-        // 粗/细手臂检测：遍历右臂 8×12 与左臂 8×12 区域，存在全透明像素即细手臂
-        let isSmallHand = false;
-        for (let i = 0; i < 48 * isSize64; i++) {
-            const isSecond = Math.floor(i / (2 * isSize64)) > (12 * isSize64 - 1),
-                [x, y] = [i % (2 * isSize64), Math.floor(i / (2 * isSize64)) - isSecond * (12 * isSize64)];
-            if (isSmallHand = isSmallHand || (imageData[(((isSecond ? (20 * isSize64) : (52 * isSize64)) + y) * (64 * isSize64) + (isSecond ? (54 * isSize64) : (46 * isSize64)) + x) * 4 + 3] === 0)) break;
-        }
-
-        const texture = await buildTotemTexture(imageData, isSize64, isSmallHand);
+        const isSmallHand = detectSmallHand(skinImageData, normalized.size);
+        const texture = await buildTotemTexture(skinImageData, isSize64, isSmallHand);
         const skinID = randomSkinID();
-        addSkin(data, texture, name.replace(/\.[^/.]+$/g, ''), isSmallHand, isSize64, skinID);
-        skinData[skinID].rawImageData = imageData;
+        addSkin(pngData, texture, name.replace(/\.[^/.]+$/g, ''), isSmallHand, isSize64, skinID);
+        skinData[skinID].rawImageData = skinImageData;
+        skinData[skinID].rawImageSize = normalized.size;
     });
 };
 
@@ -42,6 +41,14 @@ const importPackFile = async (data, name) => {
         const blob = await fetch(data).then(res => res.blob());
         const zip = await new JSZip().loadAsync(blob);
         const manifest = JSON.parse(await zip.file('manifest.json').async('string'));
+        if (typeof expandBrarchives === 'function') {
+            try { await expandBrarchives(zip); }
+            catch (error) { console.warn('brarchive expand failed', error); }
+        }
+        let importedBucketPack = false;
+        try { importedBucketPack = await isBucketTotemPack(zip); }
+        catch (error) { importedBucketPack = false; }
+
         if (!(manifest.header.version[0] >= 2)) {
             toast(t('packVersionUnsupported'));
             return;
@@ -53,26 +60,44 @@ const importPackFile = async (data, name) => {
         const packNameInput = $('packName');
         if (packNameInput) packNameInput.value = skinOptions.packname;
 
-        for (const skin of manifest.subpacks) {
+        for (const skin of (manifest.subpacks || [])) {
             const { name: subName, folder_name } = skin,
                 skinFolder = zip.folder('subpacks').folder(folder_name),
                 skinBlob = await skinFolder.file('totem.png').async('blob'),
                 textureBlob = await skinFolder.folder('textures').folder('items').file('totem.png').async('blob');
 
-            const skinURL = await new Promise((resolve) => {
+            // 皮肤包里的展开图也可能是任意图片格式，统一转 PNG 后再做贴图裁切
+            const rawSkinDataURL = await new Promise((resolve) => {
                 const reader = new FileReader();
                 reader.onload = (e) => resolve(e.target.result);
                 reader.readAsDataURL(skinBlob);
             });
-            const img = new Image();
-            img.src = skinURL;
-            await new Promise(resolve => img.onload = resolve);
+            let skinDataURL;
+            try { skinDataURL = await ensurePngDataUrl(rawSkinDataURL); }
+            catch (error) { toast(t('imageDecodeFailed', { name: subName })); continue; }
+            const normalizedSkin = await new Promise((resolve) => {
+                ImageHandle.getImageData(skinDataURL, (pixels, originalSize) => {
+                    resolve(originalSize.width === originalSize.height
+                        ? normalizeSkinImageData(pixels, originalSize.width)
+                        : null);
+                });
+            });
+            if (!normalizedSkin) {
+                toast(t('sizeUnsupported', { name: subName }));
+                continue;
+            }
+            // 皮肤包里的展开图保持原样导出（Minecraft 只要求正方形），贴图无法重新裁切
+            const skinURL = skinDataURL;
+            const isSize64 = normalizedSkin.size === 64;
 
-            const textureURL = await new Promise((resolve) => {
+            const rawTextureURL = await new Promise((resolve) => {
                 const reader = new FileReader();
                 reader.onload = (e) => resolve(e.target.result);
                 reader.readAsDataURL(textureBlob);
             });
+            let textureURL;
+            try { textureURL = await ensurePngDataUrl(rawTextureURL); }
+            catch (error) { toast(t('imageDecodeFailed', { name: subName })); continue; }
 
             // 从 subpack 的覆盖文件还原手臂类型：
             // attachable 的 geometry 能看出手臂类型（无覆盖＝细手臂默认）
@@ -89,12 +114,14 @@ const importPackFile = async (data, name) => {
             }
 
             const skinID = randomSkinID();
-            addSkin(skinURL, textureURL.split(',')[1], subName, isSmallHand, img.width === 64, skinID);
+            addSkin(skinURL, textureURL.split(',')[1], subName, isSmallHand, isSize64, skinID);
             // 导入的皮肤包不含原始展开图像素，禁用重建（切手臂时保留原贴图）
             skinData[skinID].rawImageData = null;
+            skinData[skinID].rawImageSize = normalizedSkin.size;
         }
 
         // 从根 attachable 还原模型风格：asa_baby_* / asa_chibi_* / asa_slim_*|asa_small_*
+        // 外部 3D 水桶图腾包（brarchive）没有根 attachable，按包标识切换到幼年 + 在桶里。
         let importedStyle = null;
         let importedPose = null;
         const rootAttachableFile = zip.folder('attachables') ? zip.folder('attachables').file('totem.json') : null;
@@ -115,17 +142,58 @@ const importPackFile = async (data, name) => {
         }
         if (importedStyle && typeof applyModelStyle === 'function') applyModelStyle(importedStyle);
         if (importedPose && typeof applyModelPose === 'function') applyModelPose(importedPose);
+        // 3D 水桶图腾包没有 subpacks，上面的循环不会添加皮肤；从实体贴图目录补建列表。
+        const bucketSkinFiles = Object.keys(zip.files).filter((path) => /^textures\/entity\/totem \[ Skin Player \] By Ancxliy\/[^/]+\.png$/i.test(path));
+        const skinEntries = [];
+        if (importedBucketPack) {
+            skinOptions.packname = manifest.header.name || skinOptions.packname;
+            for (const path of bucketSkinFiles) {
+                const blob = await zip.file(path).async('blob');
+                const dataUrl = await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (event) => resolve(event.target.result);
+                    reader.readAsDataURL(blob);
+                });
+                let pngDataUrl;
+                try { pngDataUrl = await ensurePngDataUrl(dataUrl); }
+                catch (error) { toast(t('imageDecodeFailed', { name: path })); continue; }
+                const normalized = await new Promise((resolve) => {
+                    ImageHandle.getImageData(pngDataUrl, (pixels, originalSize) => resolve(
+                        originalSize.width === originalSize.height
+                            ? normalizeSkinImageData(pixels, originalSize.width)
+                            : null
+                    ));
+                });
+                if (!normalized) continue;
+                const isSmallHand = /alex\.png$/i.test(path) || detectSmallHand(normalized.data, normalized.size);
+                const texture = await buildTotemTexture(normalized.data, normalized.size === 64, isSmallHand);
+                const displayName = /alex\.png$/i.test(path) ? 'Alex' : /steve\.png$/i.test(path) ? 'Steve' : path.split('/').pop().replace(/\.png$/i, '');
+                const skinID = randomSkinID();
+                addSkin(pngDataUrl, texture, displayName, isSmallHand, normalized.size === 64, skinID);
+                // 保存导入包里的原始玩家皮肤贴图，导出水桶包时直接写回
+                skinData[skinID].bucketTexture = pngDataUrl;
+                skinData[skinID].rawImageData = normalized.data;
+                skinData[skinID].rawImageSize = normalized.size;
+                skinEntries.push(skinID);
+            }
+        }
+        if (importedBucketPack) {
+            skinOptions.bucketPack = true;
+            skinOptions.bucketPackSource = zip;
+        }
+        if (skinEntries.length && typeof applyModelStyle === 'function') applyModelStyle('baby');
+        if (skinEntries.length && typeof applyModelPose === 'function') applyModelPose('in-bucket');
         updateSkinCounter();
     } catch (error) {
         toast(t('packImportFailed', { reason: error.message || error }));
     }
 };
 
-/** 按扩展名分发导入入口 */
+/** 按扩展名分发导入入口：图片格式交给浏览器解码并统一转 PNG，皮肤包单独处理 */
 const onSkinImported = (data, name) => {
     const fTyp = (name.match(/\.[^/.]+$/g) || [''])[0].toLowerCase();
-    if (fTyp === '.png') importPngSkin(data, name);
-    else if (['.mcpack', '.zip'].includes(fTyp)) importPackFile(data, name);
+    if (['.mcpack', '.zip'].includes(fTyp)) importPackFile(data, name);
+    else importPngSkin(data, name);
 };
 
 // 整页拖放导入（ImportFile.setup 对非 input 元素只绑 drop 事件）
@@ -150,7 +218,7 @@ if (importButton) {
     fileInput.type = 'file';
     fileInput.id = 'skinFileInput';
     fileInput.multiple = true;
-    fileInput.accept = '.png,.mcpack,.zip';
+    fileInput.accept = 'image/*,.mcpack,.zip';
     fileInput.style.display = 'none';
     document.body.appendChild(fileInput);
     ImportFile.setup(fileInput, onSkinImported, undefined, false, true, 80);

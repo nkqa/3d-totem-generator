@@ -20,8 +20,16 @@ if (getSkinJump) {
     });
 }
 
-/** 全局模型风格：标准 / 幼年 / Chibi，切换后重绘所有卡片预览 */
+/** 模型风格/动作切换：切走幼年或导入非水桶包时，in-bucket 自动回退到站着 */
 const modelStyleButtons = Array.from(document.querySelectorAll('[data-model-style]'));
+const inBucketPoseButton = document.querySelector('[data-model-pose="in-bucket"]');
+const packSourceNote = $('packSource');
+/** “在桶里”动作对应的水桶包来源说明，仅在选中该动作时显示 */
+const updatePackSourceNote = () => {
+    if (!packSourceNote) return;
+    if (skinOptions.modelPose === 'in-bucket') packSourceNote.removeAttribute('hidden');
+    else packSourceNote.setAttribute('hidden', '');
+};
 const rerenderAllTotemPreviews = () => {
     document.querySelectorAll('.skin-items').forEach((item) => {
         const entry = skinData[item.getAttribute('skinID')];
@@ -35,6 +43,23 @@ const applyModelStyle = (style) => {
         if (button.dataset.modelStyle === style) button.setAttribute('selected', '');
         else button.removeAttribute('selected');
     });
+    // 手持物品 UI 仅 baby 模式显示；切走时保留配置，切回时由卡片恢复
+    // “在桶里”只在幼年模式可用；切走幼年时自动退回站着
+    if (style !== 'baby' && skinOptions.modelPose === 'in-bucket') {
+        skinOptions.modelPose = 'standing';
+        document.querySelectorAll('[data-model-pose]').forEach((button) => {
+            if (button.dataset.modelPose === 'standing') button.setAttribute('selected', '');
+            else button.removeAttribute('selected');
+        });
+    }
+    if (inBucketPoseButton) {
+        if (style === 'baby') inBucketPoseButton.removeAttribute('hidden');
+        else inBucketPoseButton.setAttribute('hidden', '');
+    }
+    document.querySelectorAll('.skin-items').forEach((item) => {
+        if (typeof item._applyHandItemVisibility === 'function') item._applyHandItemVisibility();
+    });
+    updatePackSourceNote();
     rerenderAllTotemPreviews();
 };
 modelStyleButtons.forEach((button) => {
@@ -50,16 +75,29 @@ const applyModelPose = (pose) => {
         if (button.dataset.modelPose === pose) button.setAttribute('selected', '');
         else button.removeAttribute('selected');
     });
+    // 手持物品 UI 仅 baby 形态 + 坐姿显示，切姿势时同步刷新
+    document.querySelectorAll('.skin-items').forEach((item) => {
+        if (typeof item._applyHandItemVisibility === 'function') item._applyHandItemVisibility();
+    });
+    updatePackSourceNote();
     rerenderAllTotemPreviews();
 };
 modelPoseButtons.forEach((button) => {
-    button.addEventListener('click', () => applyModelPose(button.dataset.modelPose));
+    button.addEventListener('click', () => {
+        const pose = button.dataset.modelPose;
+        if (pose === 'in-bucket' && skinOptions.modelStyle !== 'baby') return;
+        applyModelPose(pose);
+    });
 });
-if (modelPoseButtons.length) applyModelPose(skinOptions.modelPose);
+if (modelPoseButtons.length) {
+    applyModelPose(skinOptions.modelPose);
+}
 
 /** 暗色主题 + 初始计数刷新 */
 // 语言词典是异步加载的，等就绪后再刷新计数，避免首屏闪现词条键名
-if (window.i18n) i18n.ready.then(updateSkinCounter);
-else updateSkinCounter();
 document.documentElement.classList.add('mdui-theme-dark');
 document.body.classList.add('mdui-theme-dark');
+if (window.mdui && mdui.setTheme) mdui.setTheme('dark');
+if (typeof applyColorScheme === 'function') applyColorScheme();
+if (window.i18n) i18n.ready.then(updateSkinCounter);
+else updateSkinCounter();

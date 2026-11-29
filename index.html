@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- 网站信息对齐原版 index.html -->
-<title>我的世界 3D 图腾生成</title>
+<title>我的世界 3D 图腾生成 - Minecraft(我的世界)MCNeko中文论坛</title>
 <meta name="keywords" content="mcneko,3d图腾,我的世界,Minecraft,3D材质,MC,MC图腾,我的世界图腾,我的世界图腾材质包,自定义图腾,自定义不死图腾,不死图腾贴图,3D不死图腾,自定义3D图腾,3d totem,一键图腾,图腾材质包,1.20图腾材质,图腾材质包下载" />
 <meta name="description" content="这里是3d图腾生成工具网站，您可以在此处将您的皮肤上传至网站，支持多个皮肤同时上传！" />
 <!-- 旧浏览器补丁：必须早于 MDUI / HTMNode 等第三方库执行（Safari 12 等） -->
@@ -30,18 +30,12 @@
 })();
 </script>
 <!-- ... -->
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "o11hourj5x");
-</script>
+<script src="/static/js/clarity.js"></script>
 <!-- 全新 MDUI 主题样式（按职责拆分为多个分片，tokens 必须最先加载） -->
 <link rel="stylesheet" href="./src/style/mdui-tokens.css">
 <link rel="stylesheet" href="./src/style/mdui-layout.css">
-<link rel="stylesheet" href="./src/style/mdui-components.css?v=3">
-<link rel="stylesheet" href="./src/style/mdui-skin-list.css">
+<link rel="stylesheet" href="./src/style/mdui-components.css?v=5">
+<link rel="stylesheet" href="./src/style/mdui-skin-list.css?v=3">
 <link rel="stylesheet" href="./src/style/mdui-editor.css">
 <link rel="stylesheet" href="./src/style/mdui-drop-overlay.css">
 <link rel="stylesheet" href="./src/style/mdui-site-info.css">
@@ -49,8 +43,8 @@
 <!-- 界面像素字体：与 mc-skin-wallpapers-creator 相同的 fusion-pixel 字体，按 html[data-font-lang] 切换区域字形 -->
 <link rel="stylesheet" href="./src/style/fonts.css">
 <!-- 多语言：语言集合与词典结构对齐 mc-skin-wallpapers-creator/static/js/i18n -->
-<script src="./src/i18n/simplified.js"></script>
-<script src="./src/i18n/i18n.js?v=2"></script>
+<script src="./src/i18n/simplified.js?v=2"></script>
+<script src="./src/i18n/i18n.js?v=5"></script>
 </head>
 <body>
 
@@ -104,7 +98,6 @@
 
           <mdui-tab-panel slot="panel" value="local">
             <div class="import-tab-body">
-              <p class="hint" data-i18n-html="importHint">支持 <b>64×64 / 128×128 PNG</b> 皮肤展开图，或 <b>.mcpack / .zip</b> 皮肤包（拖放到页面任意位置也可以）。</p>
               <div class="row">
                 <mdui-button variant="filled" full-width id="importImage">
                   <span class="material-symbols-outlined" slot="icon">upload_file</span><span data-i18n="chooseSkin">选择皮肤</span>
@@ -149,7 +142,7 @@
         <div class="skin-empty" id="skinEmpty">
           <span class="material-symbols-outlined">photo_size_select_actual</span>
           <p data-i18n="skinEmptyTitle">还没有皮肤</p>
-          <span data-i18n="skinEmptyHint">导入 PNG / .mcpack / .zip 后会出现在这里</span>
+          <span data-i18n="skinEmptyHint">导入图片 / .mcpack / .zip 后会出现在这里</span>
         </div>
       </mdui-card>
     </aside>
@@ -185,6 +178,7 @@
             <mdui-chip variant="filter" selectable selected data-model-pose="standing"><span data-i18n="poseStanding">站着</span></mdui-chip>
             <mdui-chip variant="filter" selectable data-model-pose="sitting"><span data-i18n="poseSitting">坐着</span></mdui-chip>
             <mdui-chip variant="filter" selectable data-model-pose="friendswine"><span data-i18n="poseFriendswine">朋友的酒</span></mdui-chip>
+            <mdui-chip variant="filter" selectable data-model-pose="in-bucket" hidden><span data-i18n="poseInBucket">在桶里</span></mdui-chip>
           </div>
         </div>
         <div class="row platform-row">
@@ -194,6 +188,9 @@
         <mdui-button variant="tonal" full-width id="downloadBottom">
           <span class="material-symbols-outlined" slot="icon">download</span><span data-i18n="downloadExport">下载并导出</span>
         </mdui-button>
+        <p class="pack-source" id="packSource" hidden>
+          <span data-i18n="packSourceLabel">包来自：</span><a href="https://www.bilibili.com/video/BV17VgE6kE1i/" target="_blank" rel="noopener">https://www.bilibili.com/video/BV17VgE6kE1i/</a>
+        </p>
       </mdui-card>
 
     </aside>
@@ -227,10 +224,10 @@
               <p class="info-line" data-i18n-html="getSkinStep1">1、<span class="hl">正版服务</span>：<span class="hl">Java 版</span>填写玩家的 Java 版正版 ID；<span class="hl">基岩版</span>填写玩家的 Xbox 用户名（Gamertag），且该玩家需曾在基岩互通服务器出现，否则可能查询不到</p>
               <p class="info-line" data-i18n-html="getSkinStep2">2、<span class="hl">LittleSkin / Neko / MCskin</span>：填写该皮肤站上的用户名（可含中文），只提供 Java 版皮肤</p>
               <p class="info-line" data-i18n-html="getSkinStep3">3、<span class="hl">自定义皮肤站</span>：填写完整站点地址（如 <span class="hl">https://example.com</span>），需支持 CustomSkinLoader 的 <span class="hl">/csl/</span> 接口并允许跨域访问</p>
-              <p class="info-line" data-i18n-html="getSkinStep4">4、获取到的皮肤仅支持 <span class="hl">64×64</span> 与 <span class="hl">128×128</span> 两种尺寸</p>
+              <p class="info-line" data-i18n-html="getSkinStep4">4、获取到的皮肤仅支持 <span class="hl">正方形</span> 图片，任意边长均可</p>
 
               <h3 class="info-title" data-i18n="whyFailTitle">为什么我无法上传或下载？</h3>
-              <p class="info-line" data-i18n-html="whyFailStep1">1、本站仅支持 <span class="hl">64×64</span> 与 <span class="hl">128×128</span> 大小的皮肤展开图</p>
+              <p class="info-line" data-i18n-html="whyFailStep1">1、本站支持任意尺寸的 <span class="hl">正方形</span> 皮肤展开图</p>
               <p class="info-line" data-i18n-html="whyFailStep2">2、请使用 <span class="hl">Chromium</span> 内核的浏览器进行操作，例如 <span class="hl">Google Chrome、Microsoft Edge、Kiwi Browser</span></p>
               <p class="info-line"><span data-i18n="feedbackBefore">其它功能请</span><a href="https://github.com/asakiyuki/3d-totem-generator" target="_blank" rel="noopener"><span data-i18n="feedbackLink">前往原作者的 GitHub 项目去反馈</span></a></p>
 
@@ -269,6 +266,25 @@
   </div>
 </mdui-dialog>
 
+<!-- 手持物品选择对话框：搜索 / 上传 / 网格选择，选中后自动关闭 -->
+<mdui-dialog id="handItemDialog" close-on-overlay-click close-on-esc class="hand-item-dialog">
+  <div slot="header" class="hand-item-dialog-head">
+    <span class="hand-item-dialog-title" data-i18n="handItemLabel">手持物品</span>
+    <button type="button" class="hand-item-dialog-close" data-hand-item-dialog-close aria-label="关闭" data-i18n-aria-label="handItemDialogClose"><span class="material-symbols-outlined">close</span></button>
+  </div>
+  <div class="hand-item-dialog-body">
+    <div class="hand-item-controls">
+      <mdui-text-field class="hand-item-search grow" id="handItemDialogSearch" variant="outlined" type="search" label="搜索物品 ID / 名称" data-i18n-label="handItemSearchPlaceholder" clearable>
+        <span class="material-symbols-outlined" slot="icon">search</span>
+      </mdui-text-field>
+      <mdui-button id="handItemDialogUpload" variant="tonal"><span class="material-symbols-outlined" slot="icon">upload</span><span data-i18n="handItemUpload">自定义图片</span></mdui-button>
+      <input type="file" accept="image/*" id="handItemDialogFile" hidden>
+      <mdui-button id="handItemDialogClear" variant="text"><span class="material-symbols-outlined" slot="icon">delete</span><span data-i18n="handItemClear">清空</span></mdui-button>
+    </div>
+    <div class="hand-item-results" id="handItemDialogResults"></div>
+  </div>
+</mdui-dialog>
+
 <!-- 拖放提示遮罩 -->
 <div id="drop-file-here">
   <div class="drop-inner">
@@ -286,15 +302,17 @@
 <script src="./libarries/bedrock-skin.min.js?v=1"></script>
 <!-- MDUI 页面逻辑（按职责拆分，依赖顺序从上到下）
      state → texture → list → import → online → editor → export → misc -->
-<script src="./src/script/skin-state.js?v=8"></script>
-<script src="./src/script/skin-texture.js"></script>
-<script src="./src/script/totem-preview.js?v=35"></script>
-<script src="./src/script/skin-list.js?v=5"></script>
-<script src="./src/script/skin-import.js?v=6"></script>
-<script src="./src/script/skin-online.js?v=2"></script>
-<script src="./src/script/skin-editor.js"></script>
-<script src="./src/script/skin-export.js?v=12"></script>
-<script src="./src/script/skin-misc.js?v=4"></script>
+<script src="./src/script/skin-state.js?v=9"></script>
+<script src="./src/script/brarchive.js?v=4"></script>
+<script src="./src/script/hand-item.js?v=10"></script>
+<script src="./src/script/skin-texture.js?v=3"></script>
+<script src="./src/script/totem-preview.js?v=54"></script>
+<script src="./src/script/skin-list.js?v=15"></script>
+<script src="./src/script/skin-import.js?v=10"></script>
+<script src="./src/script/skin-online.js?v=4"></script>
+<script src="./src/script/skin-editor.js?v=2"></script>
+<script src="./src/script/skin-export.js?v=22"></script>
+<script src="./src/script/skin-misc.js?v=8"></script>
 
 </body>
 </html>

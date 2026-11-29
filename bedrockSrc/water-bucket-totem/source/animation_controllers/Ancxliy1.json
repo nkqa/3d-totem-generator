@@ -1,0 +1,649 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.oreville_ans.vfepvi": {
+      "states": {
+        "default": {
+          "animations": [
+            {
+              "drip": "!c.is_first_person"
+            }
+          ],
+          "transitions": [
+            {
+              "zhbjho": "!q.is_on_ground"
+            }
+          ]
+        },
+        "uuzfpo": {
+          "animations": [
+            {
+              "drip": "!c.is_first_person"
+            },
+            "hwuwvi"
+          ],
+          "particle_effects": [
+            {
+              "effect": "hwuwvi",
+              "locator": "lead_hold"
+            }
+          ],
+          "transitions": [
+            {
+              "zhbjho": "!q.is_on_ground"
+            }
+          ]
+        },
+        "zhbjho": {
+          "transitions": [
+            {
+              "uuzfpo": "q.is_on_ground&&!q.is_in_water"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.oreville_ans.jhvomo": {
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "sneak": "q.is_sneaking"
+            }
+          ]
+        },
+        "sneak": {
+          "animations": [
+            "sneak"
+          ],
+          "transitions": [
+            {
+              "default": "!q.is_sneaking"
+            }
+          ],
+          "blend_transition": 0.16
+        }
+      }
+    },
+    "controller.animation.oreville_ans.atiezu": {
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "exthrz": "q.is_local_player"
+            },
+            {
+              "acrpyx": "!q.is_local_player"
+            }
+          ]
+        },
+        "exthrz": {
+          "sound_effects": [
+            {
+              "effect": "exthrz"
+            },
+            {
+              "effect": "hondmz"
+            }
+          ],
+          "transitions": [
+            {
+              "fall": "q.vertical_speed<-0.15&&!q.is_in_water"
+            }
+          ]
+        },
+        "acrpyx": {
+          "sound_effects": [
+            {
+              "effect": "acrpyx"
+            },
+            {
+              "effect": "txmwhf"
+            }
+          ],
+          "transitions": [
+            {
+              "fall": "q.vertical_speed<-0.15&&!q.is_in_water"
+            }
+          ]
+        },
+        "fall": {
+          "transitions": [
+            {
+              "default": "q.is_in_water"
+            },
+            {
+              "yytrhz": "q.is_on_ground"
+            }
+          ]
+        },
+        "yytrhz": {
+          "transitions": [
+            {
+              "edatrt": "q.is_local_player&&q.state_time>=0.1"
+            },
+            {
+              "gphhys": "!q.is_local_player&&q.state_time>=0.1"
+            }
+          ]
+        },
+        "edatrt": {
+          "sound_effects": [
+            {
+              "effect": "hondmz"
+            }
+          ],
+          "transitions": [
+            {
+              "default": "q.is_in_water"
+            },
+            {
+              "fall": "!q.is_on_ground&&q.vertical_speed<-0.15"
+            }
+          ]
+        },
+        "gphhys": {
+          "sound_effects": [
+            {
+              "effect": "txmwhf"
+            }
+          ],
+          "transitions": [
+            {
+              "default": "q.is_in_water"
+            },
+            {
+              "fall": "!q.is_on_ground&&q.vertical_speed<-0.15"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.oreville_ans.uoqdvw": {
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "exthrz": "q.is_local_player&&(v.nszoco??1)"
+            },
+            {
+              "acrpyx": "!q.is_local_player&&(v.nszoco??1)"
+            }
+          ]
+        },
+        "exthrz": {
+          "sound_effects": [
+            {
+              "effect": "exthrz"
+            },
+            {
+              "effect": "hondmz"
+            }
+          ],
+          "transitions": [
+            {
+              "default": "!(v.nszoco??1)"
+            },
+            {
+              "fall": "q.vertical_speed<-0.15&&!q.is_in_water"
+            }
+          ]
+        },
+        "acrpyx": {
+          "sound_effects": [
+            {
+              "effect": "acrpyx"
+            },
+            {
+              "effect": "txmwhf"
+            }
+          ],
+          "transitions": [
+            {
+              "default": "!(v.nszoco??1)"
+            },
+            {
+              "fall": "q.vertical_speed<-0.15&&!q.is_in_water"
+            }
+          ]
+        },
+        "fall": {
+          "transitions": [
+            {
+              "default": "q.is_in_water||!(v.nszoco??1)"
+            },
+            {
+              "yytrhz": "q.is_on_ground"
+            }
+          ]
+        },
+        "yytrhz": {
+          "transitions": [
+            {
+              "default": "!(v.nszoco??1)"
+            },
+            {
+              "edatrt": "q.is_local_player&&q.state_time>=0.1"
+            },
+            {
+              "gphhys": "!q.is_local_player&&q.state_time>=0.1"
+            }
+          ]
+        },
+        "edatrt": {
+          "sound_effects": [
+            {
+              "effect": "hondmz"
+            }
+          ],
+          "transitions": [
+            {
+              "default": "q.is_in_water||!(v.nszoco??1)"
+            },
+            {
+              "fall": "!q.is_on_ground&&q.vertical_speed<-0.15"
+            }
+          ]
+        },
+        "gphhys": {
+          "sound_effects": [
+            {
+              "effect": "txmwhf"
+            }
+          ],
+          "transitions": [
+            {
+              "default": "q.is_in_water||!(v.nszoco??1)"
+            },
+            {
+              "fall": "!q.is_on_ground&&q.vertical_speed<-0.15"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.oreville_ans.wywzbd": {
+      "states": {
+        "default": {
+          "animations": [
+            "third_person",
+            "idle",
+            {
+              "sezieb": "!q.is_in_ui&&!v.misscd"
+            },
+            "agyujz"
+          ]
+        }
+      }
+    },
+    "controller.animation.oreville_ans.fsjfdc": {
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "drssdv": "v.nszoco??1"
+            }
+          ]
+        },
+        "drssdv": {
+          "animations": [
+            "drssdv",
+            {
+              "nygtla": "!v.misscd"
+            }
+          ],
+          "transitions": [
+            {
+              "pqblez": "!(v.nszoco??1)"
+            }
+          ]
+        },
+        "pqblez": {
+          "transitions": [
+            {
+              "nlthpt": "v.nszoco??1"
+            }
+          ]
+        },
+        "nlthpt": {
+          "animations": [
+            "drssdv",
+            {
+              "nygtla": "!v.misscd"
+            }
+          ],
+          "transitions": [
+            {
+              "default": "!(v.nszoco??1)"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.oreville_ans.vrhmzz": {
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "fall": "q.vertical_speed<-0.15&&!q.is_in_water"
+            }
+          ]
+        },
+        "fall": {
+          "animations": [
+            "fall"
+          ],
+          "transitions": [
+            {
+              "default": "q.is_in_water"
+            },
+            {
+              "yytrhz": "q.vertical_speed>=-0.15||(q.is_on_ground&&q.state_time>0.25)"
+            },
+            {
+              "abkvbs": "q.is_on_ground"
+            }
+          ],
+          "blend_transition": 0.06
+        },
+        "yytrhz": {
+          "animations": [
+            "yytrhz"
+          ],
+          "transitions": [
+            {
+              "default": "q.any_animation_finished"
+            },
+            {
+              "fall": "!q.is_on_ground&&q.vertical_speed<-0.15"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "abkvbs": {
+          "animations": [
+            {
+              "yytrhz": 0.4
+            }
+          ],
+          "transitions": [
+            {
+              "default": "q.any_animation_finished"
+            },
+            {
+              "fall": "!q.is_on_ground&&q.vertical_speed<-0.15"
+            }
+          ],
+          "blend_transition": 0.16
+        }
+      }
+    },
+    "controller.animation.oreville_ans.dmaerc": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "animations": [
+            {
+              "nywoyr": "!c.is_first_person&&q.is_owner_identifier_any('minecraft:copper_golem')"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.oreville_ans.prrvgn": {
+      "states": {
+        "default": {
+          "on_entry": [
+            "v.hevgci=Math.random(1,12);"
+          ],
+          "transitions": [
+            {
+              "qofebb": "!v.ghuiex&&q.is_on_ground&&q.state_time>1.375"
+            },
+            {
+              "hklweu": "q.is_on_ground&&q.state_time>v.hevgci&&!(q.vertical_speed<-8&&!q.is_in_water)"
+            }
+          ]
+        },
+        "hklweu": {
+          "on_entry": [
+            "v.kkvcsy=Math.mod(v.kkvcsy+Math.random_integer(1,4),5);"
+          ],
+          "transitions": [
+            {
+              "ciducd": "v.kkvcsy==0"
+            },
+            {
+              "tculwn": "v.kkvcsy==1"
+            },
+            {
+              "qofebb": "v.kkvcsy==2"
+            },
+            {
+              "hyopyb": "v.kkvcsy==3"
+            },
+            {
+              "lsswib": "v.kkvcsy==4"
+            }
+          ]
+        },
+        "ciducd": {
+          "animations": [
+            "ciducd"
+          ],
+          "transitions": [
+            {
+              "default": "q.any_animation_finished||(q.vertical_speed<-8&&!q.is_in_water)"
+            }
+          ],
+          "blend_transition": {
+            "0.0": 1,
+            "0.0556": 0.99451,
+            "0.1111": 0.9561,
+            "0.1667": 0.85185,
+            "0.2222": 0.64883,
+            "0.2778": 0.35117,
+            "0.3333": 0.14815,
+            "0.3889": 0.0439,
+            "0.4444": 0.00549,
+            "0.5": 0
+          }
+        },
+        "tculwn": {
+          "animations": [
+            "tculwn"
+          ],
+          "transitions": [
+            {
+              "default": "q.any_animation_finished||(q.vertical_speed<-8&&!q.is_in_water)"
+            }
+          ],
+          "blend_transition": {
+            "0.0": 1,
+            "0.0556": 0.99451,
+            "0.1111": 0.9561,
+            "0.1667": 0.85185,
+            "0.2222": 0.64883,
+            "0.2778": 0.35117,
+            "0.3333": 0.14815,
+            "0.3889": 0.0439,
+            "0.4444": 0.00549,
+            "0.5": 0
+          }
+        },
+        "qofebb": {
+          "on_entry": [
+            "v.ghuiex=1;"
+          ],
+          "animations": [
+            "qofebb",
+            "hwloiy"
+          ],
+          "transitions": [
+            {
+              "default": "q.any_animation_finished||(q.vertical_speed<-8&&!q.is_in_water)"
+            }
+          ],
+          "blend_transition": {
+            "0.0": 1,
+            "0.0556": 0.99451,
+            "0.1111": 0.9561,
+            "0.1667": 0.85185,
+            "0.2222": 0.64883,
+            "0.2778": 0.35117,
+            "0.3333": 0.14815,
+            "0.3889": 0.0439,
+            "0.4444": 0.00549,
+            "0.5": 0
+          }
+        },
+        "hyopyb": {
+          "animations": [
+            {
+              "hyopyb": "Math.hermite_blend(Math.clamp(q.state_time,0,1)-Math.clamp((q.state_time-2)/2,0,1))"
+            }
+          ],
+          "transitions": [
+            {
+              "default": "q.state_time>4||(q.vertical_speed<-8&&!q.is_in_water)"
+            }
+          ],
+          "blend_transition": {
+            "0.0": 1,
+            "0.0556": 0.99451,
+            "0.1111": 0.9561,
+            "0.1667": 0.85185,
+            "0.2222": 0.64883,
+            "0.2778": 0.35117,
+            "0.3333": 0.14815,
+            "0.3889": 0.0439,
+            "0.4444": 0.00549,
+            "0.5": 0
+          }
+        },
+        "lsswib": {
+          "animations": [
+            "lsswib"
+          ],
+          "transitions": [
+            {
+              "default": "q.any_animation_finished||(q.vertical_speed<-8&&!q.is_in_water)"
+            }
+          ],
+          "blend_transition": {
+            "0.0": 1,
+            "0.0556": 0.99451,
+            "0.1111": 0.9561,
+            "0.1667": 0.85185,
+            "0.2222": 0.64883,
+            "0.2778": 0.35117,
+            "0.3333": 0.14815,
+            "0.3889": 0.0439,
+            "0.4444": 0.00549,
+            "0.5": 0
+          }
+        }
+      }
+    },
+    "controller.animation.oreville_ans.mbcjri": {
+      "initial_state": "sxuoyn",
+      "states": {
+        "default": {
+          "on_entry": [
+            "v.ugxubt=q.health;"
+          ],
+          "transitions": [
+            {
+              "dovmdl": "v.rjwqox&&(v.fxllpr||v.hhsumy)"
+            },
+            {
+              "sxuoyn": "v.ugxubt<q.health"
+            },
+            {
+              "nmagsu": "v.rjwqox"
+            }
+          ]
+        },
+        "nmagsu": {
+          "on_entry": [
+            "v.ugxubt=q.health;"
+          ],
+          "animations": [
+            "hurt"
+          ],
+          "transitions": [
+            {
+              "default": "q.any_animation_finished||v.fxllpr||v.hhsumy"
+            },
+            {
+              "ebniro": "q.state_time>0.49&&v.rjwqox"
+            },
+            {
+              "sxuoyn": "v.ugxubt<q.health"
+            }
+          ],
+          "on_exit": [
+            "v.gjrfbe=0;"
+          ]
+        },
+        "dovmdl": {
+          "on_entry": [
+            "v.ugxubt=v.ydgjfg;"
+          ],
+          "transitions": [
+            {
+              "default": "q.any_animation_finished"
+            },
+            {
+              "ebniro": "q.state_time>0.49&&v.rjwqox"
+            },
+            {
+              "sxuoyn": "v.ugxubt<v.ydgjfg"
+            }
+          ],
+          "on_exit": [
+            "v.gjrfbe=0;"
+          ]
+        },
+        "ebniro": {
+          "on_entry": [
+            "v.ugxubt=v.ydgjfg;"
+          ],
+          "animations": [
+            "hurt"
+          ],
+          "transitions": [
+            {
+              "nmagsu": "q.state_time>0.49&&v.rjwqox"
+            },
+            {
+              "sxuoyn": "v.ugxubt<v.ydgjfg"
+            },
+            {
+              "default": "q.any_animation_finished"
+            }
+          ],
+          "on_exit": [
+            "v.gjrfbe=0;"
+          ]
+        },
+        "sxuoyn": {
+          "on_entry": [
+            "v.ugxubt=v.ydgjfg;"
+          ],
+          "transitions": [
+            {
+              "nmagsu": "v.rjwqox"
+            },
+            {
+              "default": "q.any_animation_finished"
+            }
+          ],
+          "on_exit": [
+            "v.gjrfbe=0;"
+          ]
+        }
+      }
+    }
+  }
+}

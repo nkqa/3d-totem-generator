@@ -1,0 +1,91 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ancxliy.vanilla_main": {
+      "loop": true,
+      "bones": {
+        "item": {
+          "rotation": [
+            -144,
+            146,
+            70
+          ],
+          "position": [
+            3,
+            -1.2,
+            3.7
+          ],
+          "scale": "v.fp_s"
+        }
+      }
+    },
+    "animation.ancxliy.vanilla_off": {
+      "loop": true,
+      "bones": {
+        "item": {
+          "rotation": [
+            0,
+            -128,
+            -1
+          ],
+          "position": [
+            -20.4,
+            -2.2,
+            20.7
+          ],
+          "scale": "v.fp_s"
+        }
+      }
+    },
+    "animation.ancxliy.act": {
+      "loop": true,
+      "bones": {
+        "item": {
+          "rotation": [
+            92.5,
+            "c.item_slot=='main_hand'?2.5 + v.rot_y:-2.5 - v.rot_y",
+            "c.item_slot=='main_hand'?-55:55"
+          ],
+          "position": [
+            "c.item_slot=='main_hand'?-0.7:0.7",
+            -3,
+            "3+v.fp_z"
+          ],
+          "scale": "v.fp_s"
+        },
+        "rightarm": {
+          "position": [
+            5,
+            -1.25,
+            4.3
+          ]
+        }
+      }
+    },
+    "animation.ancxliy.qpoqjp": {
+      "loop": "hold_on_last_frame",
+      "bones": {
+        "item": {
+          "rotation": [
+            8,
+            "c.item_slot=='main_hand'?10:-10",
+            "c.item_slot=='main_hand'?-1.15:1.15"
+          ],
+          "position": [
+            0,
+            "v.tp_y",
+            "v.tp_z"
+          ],
+          "scale": 0.75
+        },
+        "7dma5": {
+          "rotation": [
+            -8,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

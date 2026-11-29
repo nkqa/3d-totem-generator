@@ -1,0 +1,184 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:attachable": {
+    "description": {
+      "min_engine_version": "1.8.0",
+      "identifier": "minecraft:totem_of_undying",
+      "materials": {
+        "default": "entity_alphatest_one_sided"
+      },
+      "textures": {
+        "bucket": "textures/entity/bucket",
+        "flower": "textures/entity/flowers",
+        "slim": "textures/entity/totem [ Skin Player ] By Ancxliy/skin",
+        "wide": "textures/entity/totem [ Skin Player ] By Ancxliy/skin"
+      },
+      "geometry": {
+        "bucket": "geometry.ancxliy.bucket",
+        "flower": "geometry.ancxliy.bunga",
+        "foot_wide": "geometry.ancxliy.foot_steve",
+        "foot_slim": "geometry.ancxliy.foot_alex",
+        "wide": "geometry.ancxliy.steve",
+        "slim": "geometry.ancxliy.alex"
+      },
+      "render_controllers": [
+        "controller.render.ancxliy.pjrmex",
+        "controller.render.ancxliy.mcngjr"
+      ],
+      "animations": {
+        "nywoyr": "animation.oreville_ans.ctqdnf",
+        "kgklcq": "animation.oreville_ans.xghxmf",
+        "idle": "animation.oreville_ans.tuqbfp",
+        "first_person_main_hand": "animation.ancxliy.vanilla_main",
+        "first_person_off_hand": "animation.ancxliy.vanilla_off",
+        "first_person_act": "animation.ancxliy.act",
+        "first_person_hmi": "animation.ancxliy.hmi",
+        "first_person_xnova": "animation.ancxliy.xnova",
+        "third_person": "animation.ancxliy.qpoqjp",
+        "hwuwvi": "animation.oreville_ans.llaman",
+        "sneak": "animation.oreville_ans.ikgydd",
+        "drip": "animation.oreville_ans.kiqluc",
+        "sezieb": "controller.animation.oreville_ans.vfepvi",
+        "agyujz": "controller.animation.oreville_ans.jhvomo",
+        "divsyj": "controller.animation.oreville_ans.atiezu",
+        "memqbc": "controller.animation.oreville_ans.uoqdvw",
+        "hhytpa": "controller.animation.oreville_ans.wywzbd",
+        "psspwg": "controller.animation.oreville_ans.fsjfdc",
+        "wqyjeo": "controller.animation.oreville_ans.vrhmzz",
+        "lqlrks": "controller.animation.oreville_ans.dmaerc",
+        "bob": "animation.oreville_ans.jmryog",
+        "fall": "animation.oreville_ans.jrnoca",
+        "yytrhz": "animation.oreville_ans.vvinnn",
+        "drssdv": "animation.oreville_ans.jvvabu",
+        "hurt": "animation.oreville_ans.ziovgj",
+        "ciducd": "animation.oreville_ans.fdgzhe",
+        "tculwn": "animation.oreville_ans.gwsewn",
+        "qofebb": "animation.oreville_ans.yjcpmk",
+        "hwloiy": "animation.oreville_ans.inhsns",
+        "hyopyb": "animation.oreville_ans.fjxbyn",
+        "lsswib": "animation.oreville_ans.bpgepc",
+        "nygtla": "animation.oreville_ans.swurli",
+        "vxowps": "controller.animation.oreville_ans.prrvgn",
+        "onvngc": "controller.animation.oreville_ans.mbcjri"
+      },
+      "scripts": {
+        "parent_setup": "c.item_slot=='main_hand'?{v.oreville_mainhand_custom_pos=1;v.oreville_mainhand_visible=1;v.maurcp=1;v.tpludh=1;v.hejgsl=1;};c.item_slot=='off_hand'?{v.oreville_offhand_custom_pos=1;v.oreville_offhand_visible=1;v.tyuylf=1;v.aqmuoz=1;v.widqll=1;};",
+        "should_update_effects_offscreen": "1",
+        "animate": [
+          "kgklcq",
+          "bob",
+          {
+            "first_person_main_hand": "c.is_first_person && c.item_slot == 'main_hand' && 1"
+          },
+          {
+            "first_person_off_hand": "c.is_first_person && c.item_slot == 'off_hand' && 1"
+          },
+          {
+            "first_person_act": "c.is_first_person  && 0"
+          },
+          {
+            "divsyj": "q.distance_from_camera<=12&&!q.is_owner_identifier_any('minecraft:player')"
+          },
+          {
+            "memqbc": "q.distance_from_camera<=12&&q.is_owner_identifier_any('minecraft:player')"
+          },
+          {
+            "hhytpa": "!c.is_first_person"
+          },
+          {
+            "psspwg": "q.is_owner_identifier_any('minecraft:player')"
+          },
+          {
+            "vxowps": "q.is_owner_identifier_any('minecraft:player')"
+          },
+          {
+            "onvngc": "q.is_owner_identifier_any('minecraft:player')"
+          },
+          {
+            "drssdv": "!q.is_owner_identifier_any('minecraft:player')"
+          },
+          {
+            "nygtla": "!q.is_owner_identifier_any('minecraft:player')"
+          },
+          {
+            "wqyjeo": "!q.is_owner_identifier_any('minecraft:allay')"
+          },
+          {
+            "lqlrks": "q.is_attached"
+          }
+        ],
+        "pre_animation": [
+          "v.wtlyok=q.graphics_mode_is_any('simple','fancy');",
+          "q.is_attached?{v.misscd=c.owning_entity->v.misscd;};",
+          "v.actions_and_stuff=1;",
+          "v.wtlyok=q.is_in_ui||(v.is_paperdoll??0)||q.graphics_mode_is_any('simple','fancy');",
+          "!q.is_in_ui&&!(v.is_paperdoll??0)&&!q.is_attached?{v.qhhozj=0;v.ykxvro=0;0?{v.ykxvro=v.sxlefg;};v.sqrooj=(q.entity_biome_has_any_identifier('minecraft:cold_beach','minecraft:cold_taiga','minecraft:cold_taiga_hills','minecraft:cold_taiga_mutated','minecraft:cold_taiga_mutated','minecraft:deep_frozen_ocean','minecraft:frozen_ocean','minecraft:frozen_peaks','minecraft:frozen_river','minecraft:grove','minecraft:ice_mountains','minecraft:ice_plains','minecraft:ice_plains_spikes','minecraft:jagged_peaks','minecraft:legacy_frozen_ocean','minecraft:snowy_slopes'));v.sqrooj?{v.qhhozj=1;};v.mgdgwf=0;0?{v.mgdgwf=v.tsuowj;};v.phqhsg=(q.entity_biome_has_any_identifier('minecraft:cherry_grove'));v.phqhsg?{v.qhhozj=2;};};",
+          "v.ydgjfg=c.owning_entity->q.health;",
+          "v.fxllpr = 0;",
+          "v.hhsumy = 0;",
+          "v.nszoco = 1;",
+          "v.dzoqor=q.life_time-v.dziukm>q.delta_time+0.1;v.dziukm=q.life_time;",
+          "v.bmhuds=c.is_first_person;",
+          "v.mtvyqs=c.item_slot=='main_hand';",
+          "v.vfnwfl=c.item_slot=='off_hand';",
+          "v.ozlwha=c.item_slot=='head';",
+          "v.rot_y = 0;",
+          "v.fp_z = -5;0?{v.fp_z = -5;};0 ? {v.fp_z = -0.5;};0 ? {v.fp_z = -0.5;};",
+          "v.tp_y = -5;0?{v.tp_y = -5;};0 ? {v.tp_y = -7.5;};0 ? {v.tp_y = -7.5;};",
+          "v.tp_z = -4;0?{v.tp_z = -4;};0 ? {v.tp_z = -1.5;};0 ? {v.tp_z = -1.5;};",
+          "v.fp_s = 0.9;",
+          "v.psjlus=0;",
+          "v.lrwhsj=0;0?{v.lrwhsj=1;};0?{v.lrwhsj=2;};0?{v.lrwhsj=3;};"
+        ],
+        "initialize": [
+          "v.maurcp=0;",
+          "v.tpludh=0;",
+          "v.hejgsl=0;",
+          "v.tyuylf=0;",
+          "v.aqmuoz=0;",
+          "v.widqll=0;",
+          "v.misscd=0;",
+          "v.actions_and_stuff=1;",
+          "v.evlypi='unknown';",
+          "v.wtlyok=q.is_in_ui||(v.is_paperdoll??0)||q.graphics_mode_is_any('simple','fancy');",
+          "!q.is_in_ui&&!(v.is_paperdoll??0)&&!q.is_attached?{v.narpvm=0;v.ykxvro=(q.entity_biome_has_any_identifier('minecraft:cold_beach','minecraft:cold_taiga','minecraft:cold_taiga_hills','minecraft:cold_taiga_mutated','minecraft:cold_taiga_mutated','minecraft:deep_frozen_ocean','minecraft:frozen_ocean','minecraft:frozen_peaks','minecraft:frozen_river','minecraft:grove','minecraft:ice_mountains','minecraft:ice_plains','minecraft:ice_plains_spikes','minecraft:jagged_peaks','minecraft:legacy_frozen_ocean','minecraft:snowy_slopes'));v.sxlefg=(q.entity_biome_has_any_identifier('minecraft:cold_beach','minecraft:cold_taiga','minecraft:cold_taiga_hills','minecraft:cold_taiga_mutated','minecraft:cold_taiga_mutated','minecraft:deep_frozen_ocean','minecraft:frozen_ocean','minecraft:frozen_peaks','minecraft:frozen_river','minecraft:grove','minecraft:ice_mountains','minecraft:ice_plains','minecraft:ice_plains_spikes','minecraft:jagged_peaks','minecraft:legacy_frozen_ocean','minecraft:snowy_slopes'));v.ykxvro?{v.narpvm=1;};v.mgdgwf=(q.entity_biome_has_any_identifier('minecraft:cherry_grove'));v.tsuowj=(q.entity_biome_has_any_identifier('minecraft:cherry_grove'));v.mgdgwf?{v.narpvm=2;};};",
+          "v.bmhuds=0;",
+          "v.mtvyqs=0;",
+          "v.vfnwfl=0;",
+          "v.ozlwha=0;",
+          "v.qhhozj=0;",
+          "v.sqrooj=0;",
+          "v.phqhsg=0;",
+          "v.psjlus=0;",
+          "v.ydgjfg=0;",
+          "v.fxllpr=0;",
+          "v.hhsumy=0;",
+          "v.nszoco=0;",
+          "v.shnqjb=0;",
+          "v.xsttiu=0;",
+          "v.dzoqor=0;",
+          "v.dziukm=0;",
+          "v.sqfrlv=0;",
+          "v.avrcqm=0;",
+          "v.lvamli=0;",
+          "v.oreville_mainhand_custom_pos=0;",
+          "v.oreville_mainhand_visible=0;",
+          "v.jyerzu=0;",
+          "v.liynxr=0;",
+          "v.oreville_offhand_custom_pos=0;",
+          "v.oreville_offhand_visible=0;",
+          "v.kqkoyf=0;",
+          "v.ympdnj=0;",
+          "v.mqapbe=0;",
+          "v.pihgwp=0;",
+          "v.hevgci=0;",
+          "v.ghuiex=0;",
+          "v.kkvcsy=0;",
+          "v.ugxubt=0;",
+          "v.rjwqox=0;",
+          "v.gjrfbe=0;"
+        ]
+      }
+    }
+  }
+}

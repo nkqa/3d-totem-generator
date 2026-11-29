@@ -104,6 +104,31 @@ mdui-card.section {
     font-size: 12.5px;
 }
 
+/* mdui-chip 宿主自带 display:inline-flex，会覆盖 hidden 属性的默认 display:none，
+   导致「在桶里」在标准/Chibi 风格下仍然显示。这里显式补回。 */
+mdui-chip[hidden] {
+    display: none;
+}
+
+/* 水桶包来源说明：仅在选中「在桶里」动作时显示在下载按钮下方 */
+.pack-source {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.6;
+    text-align: center;
+    word-break: break-all;
+    color: var(--tt-on-surface-var);
+}
+
+.pack-source a {
+    color: var(--tt-primary);
+    text-decoration: none;
+}
+
+.pack-source a:hover {
+    text-decoration: underline;
+}
+
 /* 导入皮肤卡片里的「本地皮肤 / 在线获取」选项卡：
    选项卡条本身由 mdui-tabs 渲染，这里只给面板内容补上与卡片一致的纵向间距
    （面板宿主由组件控制显隐，不能改写 display） */

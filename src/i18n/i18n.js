@@ -188,10 +188,16 @@
     }
 
     // ---------- 词典加载 ----------
+    // 文案改动后递增，避免浏览器沿用旧词典缓存。
+    const DICTIONARY_VERSION = 5;
     async function loadDictionaryFile(code) {
-        const response = await fetch(new URL(`${sourceLanguage(code)}.json`, DICTIONARY_BASE));
+        const url = new URL(`${sourceLanguage(code)}.json?v=${DICTIONARY_VERSION}`, DICTIONARY_BASE);
+        const response = await fetch(url);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const dictionary = await response.json();
+        // 历史文件可能被编辑器写入多层 UTF-8 BOM；Response.json() 只剥离一层，
+        // 这里手动解码并去掉所有 BOM，避免整份词典解析失败导致语言菜单无法绑定。
+        const text = await response.text();
+        const dictionary = JSON.parse(text.replace(/^\uFEFF+/, ''));
         if (!derivedLanguages[code]) return dictionary;
         const simplified = {};
         Object.keys(dictionary).forEach((key) => {
@@ -206,9 +212,12 @@
         const ticket = ++loading;
         const dictionary = dictionaries.get(code) || await loadDictionaryFile(code);
         if (ticket !== loading) return false;
+        const firstLoad = !dictionaryLoaded;
         dictionaries.set(code, dictionary);
         dictionaryLoaded = true;
         language = code;
+        // 首份词典就绪时要补绑静态文案：初始化加载失败后用户再通过菜单切换也会走到这里
+        if (firstLoad) bindStaticText();
         refreshTranslations();
         updateDocumentMeta();
         for (const listener of languageListeners) {
@@ -310,25 +319,23 @@
         document.documentElement.lang = locale();
         // 界面像素字体按语言切换区域字形（fonts.css 消费 data-font-lang）
         document.documentElement.dataset.fontLang = isLanguage(language) ? language : '';
-        document.title = t('title');
+        // 标题结尾与壁纸生成器保持一致，统一带上站点署名后缀。
+        document.title = `${t('title')} - Minecraft(我的世界)MCNeko中文论坛`;
         const description = document.querySelector('meta[name="description"]');
         if (description) description.content = t('metaDescription');
     }
 
     function updateLanguageMenu() {
-        if (!dictionaryLoaded) return;
         const trigger = document.querySelector('.language-dropdown [slot="trigger"]');
         if (trigger) {
             const label = LANGUAGE_LABELS[language] || LANGUAGE_LABELS.zh_hans;
+            const text = dictionaryLoaded ? t('language', { name: label }) : `语言：${label}`;
             const tooltip = trigger.querySelector('mdui-tooltip');
-            if (tooltip) tooltip.setAttribute('content', t('language', { name: label }));
-            trigger.setAttribute('aria-label', t('language', { name: label }));
+            if (tooltip) tooltip.setAttribute('content', text);
+            trigger.setAttribute('aria-label', text);
         }
         const menu = document.querySelector('.language-menu');
         if (menu && menu.value !== language) menu.value = language;
-        for (const item of document.querySelectorAll('.language-menu mdui-menu-item')) {
-            item.selected = item.value === language;
-        }
     }
 
     // 把当前语言写回地址栏的 ?lang=；force 用于进入页面时的自动识别结果
@@ -342,13 +349,14 @@
     }
 
     function setupLanguageMenu() {
-        // 单选菜单在选中项变化时派发 change；菜单项内部的焦点元素会拦截 click，
-        // 所以不要监听每个 mdui-menu-item 的 click。
+        updateLanguageMenu();
+        // 词典资源失败也不能让语言菜单变成摆设：先绑定事件，
+        // 选择后按需加载；加载失败时回滚到当前语言并给出提示。
         const menu = document.querySelector('.language-menu');
         if (menu) {
             menu.addEventListener('change', async () => {
                 const code = menu.value;
-                if (!code || code === language) return;
+                if (!code || code === language || !isLanguage(code)) return;
                 try {
                     if (await setLanguage(code) !== false) {
                         saveLanguage(code);
@@ -382,10 +390,12 @@
 
     function start() {
         ready.then(() => {
-            if (!dictionaryLoaded) return;
-            bindStaticText();
+            if (dictionaryLoaded) {
+                bindStaticText();
+                updateDocumentMeta();
+            }
             setupLanguageMenu();
-            updateDocumentMeta();
+            // 词典完全加载失败时保留 HTML 中文原文，但语言菜单仍可重试加载。
             // 跟随其它标签页的切换：setLanguage 内部已刷新绑定文案与元信息，
             // 这里只补齐 URL 与菜单；不回写 Cookie/广播，避免在同源标签页之间来回弹。
             watchSharedLanguage(async code => {
