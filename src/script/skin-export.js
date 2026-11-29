@@ -343,12 +343,11 @@ const exportBucketTotemPack = async () => {
         if (entry.texture) {
             zip.file(`subpacks/${key}/textures/items/totem.png`, entry.texture, { base64: true });
         }
-        // 细手臂（Alex）皮肤覆盖 attachable，让模型用窄臂几何
-        if (entry.smallHand) {
-            attachableTexts.forEach((item) => {
-                zip.file(`subpacks/${key}/${item.path}`, item.text.split('v.psjlus=0').join('v.psjlus=1'));
-            });
-        }
+        // 手臂几何按皮肤设置：窄臂 v.psjlus=1，宽臂保持 0；导入时也据此还原臂型
+        attachableTexts.forEach((item) => {
+            const text = entry.smallHand ? item.text.split('v.psjlus=0').join('v.psjlus=1') : item.text;
+            zip.file(`subpacks/${key}/${item.path}`, text);
+        });
         const commaAt = typeof data === 'string' ? data.indexOf(',') : -1;
         const base64 = commaAt !== -1 ? data.slice(commaAt + 1) : data;
         if (!base64) return;

@@ -60,7 +60,7 @@ const importPackFile = async (data, name) => {
         const packNameInput = $('packName');
         if (packNameInput) packNameInput.value = skinOptions.packname;
 
-        for (const skin of (manifest.subpacks || [])) {
+        for (const skin of (importedBucketPack ? [] : (manifest.subpacks || []))) {
             const { name: subName, folder_name } = skin,
                 skinFolder = zip.folder('subpacks').folder(folder_name),
                 skinBlob = await skinFolder.file('totem.png').async('blob'),
@@ -142,12 +142,31 @@ const importPackFile = async (data, name) => {
         }
         if (importedStyle && typeof applyModelStyle === 'function') applyModelStyle(importedStyle);
         if (importedPose && typeof applyModelPose === 'function') applyModelPose(importedPose);
-        // 3D 水桶图腾包没有 subpacks，上面的循环不会添加皮肤；从实体贴图目录补建列表。
-        const bucketSkinFiles = Object.keys(zip.files).filter((path) => /^textures\/entity\/totem \[ Skin Player \] By Ancxliy\/[^/]+\.png$/i.test(path));
+        // 水桶包：优先按 subpack 取每张皮肤的实体贴图与物品栏图标；
+        // 原优化包没有 subpacks，退回根目录贴图。
+        const bucketDir = 'textures/entity/totem [ Skin Player ] By Ancxliy/';
         const skinEntries = [];
         if (importedBucketPack) {
-            for (const path of bucketSkinFiles) {
-                const blob = await zip.file(path).async('blob');
+            const sources = [];
+            const findSkinFile = (prefix) => Object.keys(zip.files).find(
+                (path) => !zip.files[path].dir && path.indexOf(prefix + bucketDir) === 0 && /\.png$/i.test(path)
+            );
+            (manifest.subpacks || []).forEach((sub) => {
+                const prefix = `subpacks/${sub.folder_name}/`;
+                const skinPath = findSkinFile(prefix);
+                if (skinPath) sources.push({ name: sub.name || sub.folder_name, skinPath, prefix });
+            });
+            if (!sources.length) {
+                Object.keys(zip.files)
+                    .filter((path) => !zip.files[path].dir && path.indexOf(bucketDir) === 0 && /\.png$/i.test(path))
+                    .forEach((path) => sources.push({
+                        name: path.split('/').pop().replace(/\.png$/i, ''),
+                        skinPath: path,
+                        prefix: ''
+                    }));
+            }
+            for (const source of sources) {
+                const blob = await zip.file(source.skinPath).async('blob');
                 const dataUrl = await new Promise((resolve) => {
                     const reader = new FileReader();
                     reader.onload = (event) => resolve(event.target.result);
@@ -155,7 +174,7 @@ const importPackFile = async (data, name) => {
                 });
                 let pngDataUrl;
                 try { pngDataUrl = await ensurePngDataUrl(dataUrl); }
-                catch (error) { toast(t('imageDecodeFailed', { name: path })); continue; }
+                catch (error) { toast(t('imageDecodeFailed', { name: source.name })); continue; }
                 const normalized = await new Promise((resolve) => {
                     ImageHandle.getImageData(pngDataUrl, (pixels, originalSize) => resolve(
                         originalSize.width === originalSize.height
@@ -164,11 +183,33 @@ const importPackFile = async (data, name) => {
                     ));
                 });
                 if (!normalized) continue;
-                const isSmallHand = /alex\.png$/i.test(path) || detectSmallHand(normalized.data, normalized.size);
-                const texture = await buildTotemTexture(normalized.data, normalized.size === 64, isSmallHand);
-                const displayName = /alex\.png$/i.test(path) ? 'Alex' : /steve\.png$/i.test(path) ? 'Steve' : path.split('/').pop().replace(/\.png$/i, '');
+                // 细手臂判断：subpack 覆盖的 attachable 会把 v.psjlus 置 1
+                const attachablePath = Object.keys(zip.files).find(
+                    (path) => !zip.files[path].dir && path.indexOf(source.prefix + 'attachables/') === 0 && /\.json$/i.test(path)
+                );
+                let isSmallHand = detectSmallHand(normalized.data, normalized.size);
+                if (attachablePath) {
+                    const text = await zip.file(attachablePath).async('string');
+                    if (/v\.psjlus\s*=\s*1/.test(text)) isSmallHand = true;
+                    else if (/v\.psjlus\s*=\s*0/.test(text)) isSmallHand = false;
+                }
+                // 物品栏图标：导出包自带 textures/items/totem.png，没有就现场生成
+                let texture = null;
+                const iconFile = zip.file(source.prefix + 'textures/items/totem.png');
+                if (iconFile) {
+                    try {
+                        const iconBlob = await iconFile.async('blob');
+                        const iconDataUrl = await new Promise((resolve) => {
+                            const reader = new FileReader();
+                            reader.onload = (event) => resolve(event.target.result);
+                            reader.readAsDataURL(iconBlob);
+                        });
+                        texture = (await ensurePngDataUrl(iconDataUrl)).split(',')[1];
+                    } catch (error) { texture = null; }
+                }
+                if (!texture) texture = await buildTotemTexture(normalized.data, normalized.size === 64, isSmallHand);
                 const skinID = randomSkinID();
-                addSkin(pngDataUrl, texture, displayName, isSmallHand, normalized.size === 64, skinID);
+                addSkin(pngDataUrl, texture, source.name, isSmallHand, normalized.size === 64, skinID);
                 // 保存导入包里的原始玩家皮肤贴图，导出水桶包时直接写回
                 skinData[skinID].bucketTexture = pngDataUrl;
                 skinData[skinID].rawImageData = normalized.data;
