@@ -2,6 +2,8 @@
 
 [English](../README.md) | [简体中文](README_ZH_HANS.md) | [梗体中文](README_ZH_MEME.md) | [繁體中文](README_ZH_HANT.md) | [粵語](README_YUE.md) | [日本語](README_JA.md) | [한국어](README_KO.md) | [Русский](README_RU.md) | [Bahasa Indonesia](README_ID.md) | **Deutsch**
 
+**Online-Demo**: <https://www.mcneko.com/tools/3dtotem/>
+
 _Die einfachste Möglichkeit, Totem-Skin-Ressourcenpakete mit Spielerskins anzupassen!_
 _Du kannst es auch auf MCPEDL und anderen Minecraft-bezogenen Ressourcenseiten hochladen!_
 
@@ -17,8 +19,6 @@ _Du kannst es auch auf MCPEDL und anderen Minecraft-bezogenen Ressourcenseiten h
   - Totem-Skins können in den Unterpaket-Optionen geändert werden
 - Lade zip-/mcpack-Dateien auf die Website hoch, um deinem Ressourcenpaket weitere Totems hinzuzufügen (nur für benutzerdefinierte Totem-Pakete ab Version 2.0.0, die auf dieser Website verwendet werden)
 
-## Links
-
-- [_Gestalte dein eigenes Totem-Ressourcenpaket XD_](https://3dtotem.azqaq.top)
+<br />
 
 ![image](https://github.com/asakiyuki/3d-totem-generator/assets/108646953/700f1f64-7695-4241-986c-d636c3b7d662)

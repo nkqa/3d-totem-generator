@@ -2,6 +2,8 @@
 
 [English](../README.md) | [简体中文](README_ZH_HANS.md) | [梗体中文](README_ZH_MEME.md) | **繁體中文** | [粵語](README_YUE.md) | [日本語](README_JA.md) | [한국어](README_KO.md) | [Русский](README_RU.md) | [Bahasa Indonesia](README_ID.md) | [Deutsch](README_DE.md)
 
+**線上使用**：<https://www.mcneko.com/tools/3dtotem/>
+
 _使用玩家皮膚自訂圖騰皮膚資源包的最簡單方法！_
 _也可以上傳到 MCPEDL 等其他與《當個創世神》相關的資源網站！_
 
@@ -17,8 +19,6 @@ _也可以上傳到 MCPEDL 等其他與《當個創世神》相關的資源網�
   - 圖騰皮膚可以在子包選項中變更
 - 將 zip/mcpack 檔案上傳到網站，為您的資源包新增更多圖騰（僅適用於本網站使用的自訂圖騰包 2.0.0 或更高版本）
 
-## 連結
-
-- [_讓我們自訂你自己的圖騰資源包 XD_](https://3dtotem.azqaq.top)
+<br />
 
 ![image](https://github.com/asakiyuki/3d-totem-generator/assets/108646953/700f1f64-7695-4241-986c-d636c3b7d662)
