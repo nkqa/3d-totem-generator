@@ -1,3 +1,10 @@
+import { $, randomSkinID, skinData, skinOptions, toast } from '../core/state.js';
+import { addSkin, updateSkinCounter } from './list.js';
+import { applyModelPose, applyModelStyle, packNameInput } from '../ui/misc.js';
+import { buildTotemTexture, detectSmallHand, ensurePngDataUrl, normalizeSkinImageData } from '../texture/skin-texture.js';
+import { expandBrarchives, isBucketTotemPack } from '../pack/brarchive.js';
+import { t } from '../../../src/i18n/i18n.js';
+
 /**
  * 皮肤导入：PNG 皮肤展开图 / .mcpack / .zip 皮肤包
  * 从 app.js 拆出：依赖 skin-state.js、skin-texture.js、skin-list.js。
@@ -9,7 +16,7 @@
  * @param {string} data 皮肤 dataURL
  * @param {string} name 文件名
  */
-const importPngSkin = async (data, name) => {
+export const importPngSkin = async (data, name) => {
     let pngData;
     try { pngData = await ensurePngDataUrl(data); }
     catch (error) { toast(t('imageDecodeFailed', { name })); return; }
@@ -36,7 +43,7 @@ const importPngSkin = async (data, name) => {
  * @param {string} data 皮肤包 dataURL
  * @param {string} name 文件名
  */
-const importPackFile = async (data, name) => {
+export const importPackFile = async (data, name) => {
     try {
         const blob = await fetch(data).then(res => res.blob());
         const zip = await new JSZip().loadAsync(blob);
@@ -230,7 +237,7 @@ const importPackFile = async (data, name) => {
 };
 
 /** 按扩展名分发导入入口：图片格式交给浏览器解码并统一转 PNG，皮肤包单独处理 */
-const onSkinImported = (data, name) => {
+export const onSkinImported = (data, name) => {
     const fTyp = (name.match(/\.[^/.]+$/g) || [''])[0].toLowerCase();
     if (['.mcpack', '.zip'].includes(fTyp)) importPackFile(data, name);
     else importPngSkin(data, name);
@@ -252,7 +259,7 @@ ImportFile.setup(
 // 注意：ImportFile.setup 只对原生 <input type="file"> 生效（内部读 element.type === 'file'），
 // 挂在 mdui-button 上只会绑拖放而不会弹出系统选择框，因此必须放一个隐藏 input，
 // 并让按钮点击时转发给 input.click()。
-const importButton = $('importImage');
+export const importButton = $('importImage');
 if (importButton) {
     const fileInput = document.createElement('input');
     fileInput.type = 'file';

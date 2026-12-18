@@ -1,3 +1,8 @@
+import { $, applyColorScheme, skinData, skinOptions } from '../core/state.js';
+import { ready as languageReady } from '../../../src/i18n/i18n.js';
+import { renderTotemPreview } from '../preview/totem-preview.js';
+import { updateSkinCounter } from '../skins/list.js';
+
 /**
  * 页面杂项：包名输入 / 顶栏跳转按钮 / 暗色主题 / 初始化
  * 从 app.js 拆出。
@@ -5,7 +10,7 @@
 'use strict';
 
 /** 包名输入写回配置 */
-const packNameInput = $('packName');
+export const packNameInput = $('packName');
 if (packNameInput) {
     packNameInput.addEventListener('input', () => {
         skinOptions.packname = packNameInput.value === '' ? 'Pack name...' : packNameInput.value;
@@ -13,7 +18,7 @@ if (packNameInput) {
 }
 
 /** 顶栏「获取皮肤」按钮：滚动到对应卡片 */
-const getSkinJump = $('getSkinJump');
+export const getSkinJump = $('getSkinJump');
 if (getSkinJump) {
     getSkinJump.addEventListener('click', () => {
         $('get-skin-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -21,23 +26,23 @@ if (getSkinJump) {
 }
 
 /** 模型风格/动作切换：切走幼年或导入非水桶包时，in-bucket 自动回退到站着 */
-const modelStyleButtons = Array.from(document.querySelectorAll('[data-model-style]'));
-const inBucketPoseButton = document.querySelector('[data-model-pose="in-bucket"]');
-const packSourceNote = $('packSource');
+export const modelStyleButtons = Array.from(document.querySelectorAll('[data-model-style]'));
+export const inBucketPoseButton = document.querySelector('[data-model-pose="in-bucket"]');
+export const packSourceNote = $('packSource');
 /** “在桶里”动作对应的水桶包来源说明，仅在选中该动作时显示 */
-const updatePackSourceNote = () => {
+export const updatePackSourceNote = () => {
     if (!packSourceNote) return;
     if (skinOptions.modelPose === 'in-bucket') packSourceNote.removeAttribute('hidden');
     else packSourceNote.setAttribute('hidden', '');
 };
-const rerenderAllTotemPreviews = () => {
+export const rerenderAllTotemPreviews = () => {
     document.querySelectorAll('.skin-items').forEach((item) => {
         const entry = skinData[item.getAttribute('skinID')];
         const canvas = item.querySelector('#skinPreview');
         if (entry && canvas) renderTotemPreview(canvas, entry);
     });
 };
-const applyModelStyle = (style) => {
+export const applyModelStyle = (style) => {
     skinOptions.modelStyle = style;
     modelStyleButtons.forEach((button) => {
         if (button.dataset.modelStyle === style) button.setAttribute('selected', '');
@@ -68,8 +73,8 @@ modelStyleButtons.forEach((button) => {
 if (modelStyleButtons.length) applyModelStyle(skinOptions.modelStyle);
 
 /** 全局动作姿势：站着 / 坐着 / 模组，切换后重绘所有卡片预览 */
-const modelPoseButtons = Array.from(document.querySelectorAll('[data-model-pose]'));
-const applyModelPose = (pose) => {
+export const modelPoseButtons = Array.from(document.querySelectorAll('[data-model-pose]'));
+export const applyModelPose = (pose) => {
     skinOptions.modelPose = pose;
     modelPoseButtons.forEach((button) => {
         if (button.dataset.modelPose === pose) button.setAttribute('selected', '');
@@ -98,6 +103,5 @@ if (modelPoseButtons.length) {
 document.documentElement.classList.add('mdui-theme-dark');
 document.body.classList.add('mdui-theme-dark');
 if (window.mdui && mdui.setTheme) mdui.setTheme('dark');
-if (typeof applyColorScheme === 'function') applyColorScheme();
-if (window.i18n) i18n.ready.then(updateSkinCounter);
-else updateSkinCounter();
+applyColorScheme();
+languageReady.then(updateSkinCounter);

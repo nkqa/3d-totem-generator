@@ -197,26 +197,8 @@ mdui-chip[hidden] {
     text-decoration: none;
 }
 
-/* 只呈现现有取皮请求的 disabled 状态，不改异步流程或提示封装。 */
-#getSkinButton[disabled]::after {
-    content: "";
-    display: inline-block;
-    width: 18px;
-    height: 18px;
-    margin-left: 8px;
-    border: 2px solid var(--tt-outline-var);
-    border-top-color: var(--tt-primary);
-    border-radius: 50%;
-    animation: tt-loading-spin 0.8s linear infinite;
-}
-
-@keyframes tt-loading-spin {
-    to { transform: rotate(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #getSkinButton[disabled]::after { animation: none; }
-}
+/* 取皮按钮的加载态由 mdui-button 自带的 loading 指示器承担（online.js 里 fetchButton.loading = true），
+   不再用 ::after 手绘转圈。 */
 
 /* ---------- 按钮 / 输入微调 ---------- */
 mdui-button {

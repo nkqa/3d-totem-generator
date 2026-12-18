@@ -52,7 +52,6 @@ mdui-top-app-bar.top-bar {
     padding: 16px var(--tt-gutter);
     background-color: var(--tt-surface);
     color: var(--tt-on-surface);
-    border-bottom: 1px solid var(--tt-outline-var);
 }
 
 mdui-top-app-bar.top-bar mdui-top-app-bar-title {
@@ -189,31 +188,38 @@ mdui-select::part(menu) {
 /* ---------- 页脚（margin-top:auto 贴底） ---------- */
 /* 左右内边距用 --tt-gutter，与 .page 完全一致，保证页脚与内容区左右边缘对齐。
    min-height 兜底：内容很短时页脚仍有足够呼吸空间，不会贴死视口底边。 */
+/* 页脚：声明一行 + 链接一行（QQ群组、更多工具 固定在最前），链接统一常显下划线 */
 .site-footer {
+    width: 100%;
     margin-top: auto;
-    min-height: 72px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px var(--tt-gutter);
-    flex-direction: column;
+    padding: 20px 34px;
     text-align: center;
-    color: var(--tt-on-surface-var);
-    border-top: 1px solid var(--tt-outline-var);
     font-size: 13px;
     line-height: 1.7;
+    border-top: 1px solid rgb(var(--mdui-color-outline-variant));
+    color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.site-footer a,
+.footer-link {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.footer-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.footer-links {
+    margin-top: 4px;
 }
 
 .footer-sep {
     margin: 0 .55em;
-}
-
-.site-footer .footer-links {
-    margin-top: 4px;
-}
-
-.site-footer .footer-links a {
-    color: inherit;
 }
 
 /* ============================================================

@@ -1,3 +1,8 @@
+import { $, getHandItem, skinData, skinOptions, toast } from '../core/state.js';
+import { buildHeldItemGeometry, buildHeldItemTexture, injectHeldItemAttachable, injectHeldItemRenderControllers, resolveHandItemImage } from '../preview/hand-item.js';
+import { readZipJson } from '../pack/brarchive.js';
+import { t } from '../../../src/i18n/i18n.js';
+
 /**
  * 导出 .mcpack 材质包
  * 从 app.js 拆出：依赖 skin-state.js、skin-texture.js。
@@ -5,10 +10,10 @@
 'use strict';
 
 /** Android WebView（系统 WebView / 应用内浏览器）UA 带 "; wv)" */
-const isAndroidWebView = () => /;\s*wv\)/i.test(navigator.userAgent);
+export const isAndroidWebView = () => /;\s*wv\)/i.test(navigator.userAgent);
 
 /** WebView 下载会丢掉文件名（宿主 App 只能按 MIME 猜成 .bin），提示用户手动改名 */
-const notifyWebViewFileName = (filename) => {
+export const notifyWebViewFileName = (filename) => {
     const message = t('exportWebViewHint', { filename });
     if (typeof mdui !== 'undefined' && typeof mdui.snackbar === 'function') {
         mdui.snackbar({ message, timeout: 8000 });
@@ -25,7 +30,7 @@ const notifyWebViewFileName = (filename) => {
  * @param {Blob} blob 要保存的内容
  * @param {string} filename 文件名
  */
-const saveBlob = (blob, filename) => {
+export const saveBlob = (blob, filename) => {
     if (navigator.msSaveOrOpenBlob) {
         navigator.msSaveOrOpenBlob(blob, filename);
         return;
@@ -49,7 +54,7 @@ const saveBlob = (blob, filename) => {
  * standard 用现有 slim/small 几何；baby/chibi 用参考包的幼年/Chibi 几何。
  * 风格是包级选择，切换时所有皮肤共用同一套模型。
  */
-const MODEL_STYLES = {
+export const MODEL_STYLES = {
     standard: {
         animations: ['totem_firstperson.json', 'totem.json'],
         models: [
@@ -164,7 +169,7 @@ const MODEL_STYLES = {
     }
 };
 
-const currentModelStyle = () => MODEL_STYLES[skinOptions.modelStyle] || MODEL_STYLES.standard;
+export const currentModelStyle = () => MODEL_STYLES[skinOptions.modelStyle] || MODEL_STYLES.standard;
 
 /**
  * 皮肤对应的图腾几何 identifier
@@ -173,7 +178,7 @@ const currentModelStyle = () => MODEL_STYLES[skinOptions.modelStyle] || MODEL_ST
  * @param {Object} data 皮肤条目
  * @returns {{totem_left: string, totem_right: string}}
  */
-const totemGeometry = (data) => {
+export const totemGeometry = (data) => {
     const style = currentModelStyle();
     const pose = skinOptions.modelPose || 'standing';
     const arm = data.smallHand ? 'slim' : 'small';
@@ -190,7 +195,7 @@ const totemGeometry = (data) => {
  * @param {JSZip} zip 资源包
  * @returns {Promise<string[]>}
  */
-const findBucketAttachablePaths = async (zip) => {
+export const findBucketAttachablePaths = async (zip) => {
     const files = Object.keys(zip.files).filter((path) => /^attachables\/.*\.json$/i.test(path) && !zip.files[path].dir);
     const paths = [];
     for (const path of files) {
@@ -207,7 +212,7 @@ const findBucketAttachablePaths = async (zip) => {
  * @param {JSZip} zip 资源包
  * @returns {Promise<string[]>}
  */
-const findBucketTexturePaths = async (zip) => {
+export const findBucketTexturePaths = async (zip) => {
     const paths = [];
     const attachablePaths = await findBucketAttachablePaths(zip);
     for (const path of attachablePaths) {
@@ -230,7 +235,7 @@ const findBucketTexturePaths = async (zip) => {
  * @param {number[]} fallback 兜底数组
  * @returns {number[]}
  */
-const normalizePackVersion = (value, fallback) => {
+export const normalizePackVersion = (value, fallback) => {
     if (Array.isArray(value)) return value.map((n) => parseInt(n, 10) || 0);
     if (typeof value === 'string') {
         const parts = value.split('.').map((n) => parseInt(n, 10));
@@ -244,7 +249,7 @@ const normalizePackVersion = (value, fallback) => {
  * 非预览版基岩版会因此判定整包无效（包 ID 全 0、版本 0.0.0），
  * 所以导出时去掉 settings，把脚本里的查询替换成对应默认值。
  */
-const BUCKET_SETTING_DEFAULTS = [
+export const BUCKET_SETTING_DEFAULTS = [
     ["q.is_pack_setting_selected('ancxliy:animation_style','vanilla')", '1'],
     ["q.is_pack_setting_selected('ancxliy:animation_style','act')", '0'],
     ["q.is_pack_setting_selected('oreville_ans:fxwjdy','enabled')", '0'],
@@ -260,7 +265,7 @@ const BUCKET_SETTING_DEFAULTS = [
  * 把 attachable 里的包设置查询替换成默认值，兼容去掉 settings 后的包。
  * @param {JSZip} zip 资源包
  */
-const hardcodeBucketPackSettings = async (zip) => {
+export const hardcodeBucketPackSettings = async (zip) => {
     const files = Object.keys(zip.files).filter((path) => /^attachables\/.*\.json$/i.test(path) && !zip.files[path].dir);
     for (const path of files) {
         const json = await readZipJson(zip, path);
@@ -282,7 +287,7 @@ const hardcodeBucketPackSettings = async (zip) => {
  * 根目录保留原包完整资源，subpack 内只放该皮肤自己的实体贴图做覆盖，
  * 这样游戏内可以像普通包一样逐个切换皮肤。
  */
-const exportBucketTotemPack = async () => {
+export const exportBucketTotemPack = async () => {
     const source = skinOptions.bucketPackSource;
     const keys = Object.keys(skinData);
     const packname = skinOptions.packname === 'Pack name...'
@@ -363,7 +368,7 @@ const exportBucketTotemPack = async () => {
     if (isAndroidWebView()) notifyWebViewFileName(filename);
 };
 
-const buildPack = async () => {
+export const buildPack = async () => {
     const keys = Object.keys(skinData);
     if (keys.length === 0) { toast(t('uploadFirst')); return; }
 
@@ -443,7 +448,24 @@ const buildPack = async () => {
                 },
                 render_controllers: {
                     'totem.render_controllers.json': async (v) => JSON.stringify(await v.json())
-                }
+                },
+                ...(skinOptions.modelPose === 'friendswine' ? {
+                    sounds: {
+                        'sound_definitions.json': async (v) => JSON.stringify(await v.json()),
+                        // 覆盖基岩版图腾保命触发时的原版音效事件 random.totem：
+                        // 仅在图腾被使用（死亡保护生效）时播放，拿在手里不会响。
+                        // ObjectToZip 把 [base64] 数组按 base64 写入二进制；先读 blob 再转 base64
+                        'bang_friend_wine.ogg': async (v) => {
+                            const blob = await v.blob();
+                            const base64 = await new Promise((resolve) => {
+                                const reader = new FileReader();
+                                reader.onloadend = () => resolve(String(reader.result).split(',')[1]);
+                                reader.readAsDataURL(blob);
+                            });
+                            return [base64];
+                        }
+                    }
+                } : {})
             },
             model: models
         }
@@ -492,6 +514,8 @@ const buildPack = async () => {
                 }
             });
             description.animations.friendswine_fp = 'animation.totem.friendswine.first_person';
+            // 音效直接覆盖原版 random.totem 事件：图腾被使用（保命）时才播放。
+            // 果冻/自转动画仍按视角分支，不参与音效触发。
             description.scripts.animate = [
                 { friendswine_fp: 'c.is_first_person' },
                 { friendswine: '!c.is_first_person' }

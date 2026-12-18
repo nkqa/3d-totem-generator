@@ -38,6 +38,11 @@
         padding: 10px 12px;
     }
 
+    .site-footer {
+        padding: 14px 12px;
+        font-size: 12px;
+    }
+
     mdui-top-app-bar.top-bar mdui-top-app-bar-title {
         font-size: 18px;
     }

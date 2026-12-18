@@ -1,0 +1,18 @@
+{
+    "format_version": "1.20.20",
+    "sound_definitions": {
+        "random.totem": {
+            "__use_legacy_max_distance": "true",
+            "category": "player",
+            "max_distance": null,
+            "min_distance": null,
+            "sounds": [
+                {
+                    "name": "sounds/bang_friend_wine",
+                    "volume": 1.0,
+                    "pitch": 1.0
+                }
+            ]
+        }
+    }
+}

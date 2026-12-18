@@ -1,3 +1,8 @@
+import { $, toast } from '../core/state.js';
+import { ensurePngDataUrl } from '../texture/skin-texture.js';
+import { onSkinImported } from './import.js';
+import { t, ready as languageReady, onLanguageChange } from '../../../src/i18n/i18n.js';
+
 /**
  * 在线获取皮肤：官方服务（Java 版 MineTools / 基岩版 GeyserMC）与皮肤站
  * 皮肤站取自 mc-skin-wallpapers-creator 的获取方式：Blessing Skin 系站点统一走
@@ -5,7 +10,7 @@
  */
 'use strict';
 
-const editionSelect = $('getSkinEdition'),
+export const editionSelect = $('getSkinEdition'),
     editionWrap = $('getSkinEditionWrap'),
     siteSelect = $('getSkinSite'),
     customSiteWrap = $('getSkinCustomWrap'),
@@ -13,18 +18,18 @@ const editionSelect = $('getSkinEdition'),
     userInput = $('getSkinName'),
     fetchButton = $('getSkinButton'),
     fetchText = fetchButton ? fetchButton.querySelector('a') : null;
-let isBedrock = false;
+export let isBedrock = false;
 // 来源以下拉框的 change 事件为准：只读取 value 在某些浏览器/缓存旧脚本的情况下
 // 可能与界面显示不一致，导致明明选了皮肤站却仍去请求正版接口。
-let currentSite = 'official';
+export let currentSite = 'official';
 
 // 内置 Blessing Skin 系皮肤站；自定义皮肤站直接填完整站点地址（可带部署子路径）。
-const SKIN_SITES = { littleskin: 'https://littleskin.cn', neko: 'https://skin.mcneko.com', mcskin: 'https://mcskin.com.cn' };
-const CUSTOM_SITE_KEY = 'customSkinSite';
-const REQUEST_TIMEOUT = 20000;
+export const SKIN_SITES = { littleskin: 'https://littleskin.cn', neko: 'https://skin.mcneko.com', mcskin: 'https://mcskin.com.cn' };
+export const CUSTOM_SITE_KEY = 'customSkinSite';
+export const REQUEST_TIMEOUT = 20000;
 
 /** 把用户填写的地址规范化为 origin + 子路径 */
-const normalizeSkinSite = (value) => {
+export const normalizeSkinSite = (value) => {
     const raw = String(value || '').trim();
     if (!raw) return '';
     let url;
@@ -37,7 +42,7 @@ const normalizeSkinSite = (value) => {
  * 带超时的 fetch
  * AbortSignal.timeout / any 在旧浏览器缺失，这里手动合成超时。
  */
-const fetchWithTimeout = async (url) => {
+export const fetchWithTimeout = async (url) => {
     // Safari 12.0 等旧内核没有 AbortController：退化为不带超时的普通请求
     if (typeof AbortController !== 'function') return fetch(url, { credentials: 'omit' });
     const controller = new AbortController();
@@ -50,13 +55,13 @@ const fetchWithTimeout = async (url) => {
 };
 
 /** 统一网络错误提示：超时与跨域/断网区分开 */
-const requestError = (error, site) => {
+export const requestError = (error, site) => {
     if (error && error.name === 'AbortError') return new Error(t('requestTimeout'));
     return new Error(site ? t('siteUnreachable', { site }) : t('networkFailed'));
 };
 
 /** 下载皮肤图片字节（格式不限，后续统一转 PNG） */
-const fetchSkinPng = async (url, site) => {
+export const fetchSkinPng = async (url, site) => {
     let response;
     try { response = await fetchWithTimeout(url); }
     catch (error) { throw requestError(error, site); }
@@ -65,7 +70,7 @@ const fetchSkinPng = async (url, site) => {
 };
 
 // Java 版：MineTools 查 UUID → 官方纹理地址
-const fetchJavaSkin = async (name) => {
+export const fetchJavaSkin = async (name) => {
     let uuidResponse;
     try { uuidResponse = await fetchWithTimeout(`https://api.minetools.eu/uuid/${encodeURIComponent(name)}`); }
     catch (error) { throw requestError(error); }
@@ -88,7 +93,7 @@ const fetchJavaSkin = async (name) => {
 };
 
 // 基岩版：GeyserMC 查 xuid → 取转换后的皮肤纹理
-const fetchBedrockSkin = async (name) => {
+export const fetchBedrockSkin = async (name) => {
     let xuidResponse;
     try { xuidResponse = await fetchWithTimeout(`https://api.geysermc.org/v2/xbox/xuid/${encodeURIComponent(name)}`); }
     catch (error) { throw requestError(error); }
@@ -110,7 +115,7 @@ const fetchBedrockSkin = async (name) => {
 
 // 皮肤站：读 CustomSkinLoader 兼容接口（/csl/<玩家名>.json），
 // 响应里的皮肤哈希再按 /textures/<哈希> 取图；也兼容直接给纹理 URL 的站点。
-const fetchSiteSkin = async (name, site) => {
+export const fetchSiteSkin = async (name, site) => {
     const siteBase = site === 'custom' ? normalizeSkinSite(customSiteInput ? customSiteInput.value : '') : SKIN_SITES[site];
     if (!siteBase) throw new Error(t('invalidSiteUrl'));
     // 皮肤站用户名规则与正版不同（可能含中文），只挡住空值、超长与控制字符
@@ -137,7 +142,7 @@ const fetchSiteSkin = async (name, site) => {
 };
 
 /** 通用图片尺寸校验与转 PNG：浏览器解码后按 IHDR 判断，非正方形或无法解码都拒绝 */
-const prepareSkinImage = async (data) => {
+export const prepareSkinImage = async (data) => {
     const dataUrl = await toDataURL(data);
     let pngDataUrl;
     try { pngDataUrl = await ensurePngDataUrl(dataUrl); }
@@ -150,7 +155,7 @@ const prepareSkinImage = async (data) => {
 };
 
 /** Uint8Array → dataURL */
-const toDataURL = (data) => new Promise((resolve, reject) => {
+export const toDataURL = (data) => new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
     reader.onerror = () => reject(reader.error);
@@ -158,7 +163,7 @@ const toDataURL = (data) => new Promise((resolve, reject) => {
 });
 
 /** 皮肤站来源固定走 Java 版，版本下拉隐藏 */
-const syncSite = () => {
+export const syncSite = () => {
     const official = currentSite === 'official';
     if (editionWrap) editionWrap.style.display = official ? '' : 'none';
     // 皮肤站只提供 Java 版皮肤；切回官方时按版本下拉恢复状态
@@ -172,7 +177,7 @@ const syncSite = () => {
 };
 
 /** 拉取皮肤并送入导入链 */
-const getSkin = async () => {
+export const getSkin = async () => {
     // NFKC 规范化：全角字母/数字自动转半角
     const name = userInput.value.trim().normalize('NFKC');
     // 双向兜底：DOM 值为非正版时优先用它，否则用 change 事件记录下来的来源
@@ -181,6 +186,7 @@ const getSkin = async () => {
     const isSite = site !== 'official';
     if (!name) { toast(t('enterName', { edition: isSite ? t('nameSite') : (isBedrock ? t('nameBedrock') : t('nameJava')) })); return; }
     fetchButton.disabled = true;
+    fetchButton.loading = true;
     if (fetchText) fetchText.textContent = t('gettingSkin');
     try {
         // 自定义皮肤站地址记到本机，下次打开自动回填
@@ -195,6 +201,7 @@ const getSkin = async () => {
     } catch (error) {
         toast(error.message || t('getSkinFailed'));
     } finally {
+        fetchButton.loading = false;
         fetchButton.disabled = false;
         if (fetchText) fetchText.textContent = t('getSkin');
     }
@@ -220,7 +227,5 @@ if (siteSelect) {
 }
 // 先按当前状态同步界面；词典异步加载完成后再同步一次占位文案，切语言时同样刷新
 syncSite();
-if (window.i18n) {
-    i18n.ready.then(syncSite);
-    i18n.onLanguageChange(syncSite);
-}
+languageReady.then(syncSite);
+onLanguageChange(syncSite);

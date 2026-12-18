@@ -136,109 +136,35 @@
     gap: 8px 10px;
 }
 
-/* 每组单选按钮（手臂 / 姿势 / 体型），组间用细分隔线区隔 */
-.skin-items .option-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.skin-items .option-group + .option-group {
-    padding-left: 10px;
-    border-left: 1px solid var(--tt-outline-var);
-}
-
-/* 手臂类型切换（skin-list.js：mdui-card.handTypeCard(+handTypeCardActive)）
-   用卡片组件承载；未选中为表面色，选中后变为深色（primary 容器色） */
-mdui-card.handTypeCard {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+/* 手臂类型切换组（skin-list.js：mdui-segmented-button-group.hand-type-group） */
+.skin-items .hand-type-group {
     flex: 0 0 auto;
-    min-width: 68px;
-    height: 34px;
-    padding: 0 14px;
-    border: 1px solid var(--tt-outline);
-    border-radius: var(--tt-radius-full);
-    background-color: var(--tt-surface);
-    color: var(--tt-on-surface-var);
-    font-family: var(--tt-mono);
-    font-size: 12.5px;
-    letter-spacing: 0.5px;
-    line-height: 1;
-    text-align: center;
-    user-select: none;
-    cursor: pointer;
-    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    --shape-corner: var(--tt-radius-full);
 }
 
-mdui-card.handTypeCard:hover {
-    border-color: var(--tt-primary);
-    color: var(--tt-primary);
-}
-
-/* 选中态：深色底 + 深色描边，文字用容器上的对比色 */
-mdui-card.handTypeCard.handTypeCardActive {
-    border-color: transparent;
-    background-color: rgb(var(--mdui-color-primary-container));
-    color: rgb(var(--mdui-color-on-primary-container));
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
-}
-
-mdui-card.handTypeCard.handTypeCardActive:hover {
-    border-color: transparent;
-    background-color: rgb(var(--mdui-color-primary-container));
-    color: rgb(var(--mdui-color-on-primary-container));
-}
-
-/* mdui-card 默认带阴影与内边距，这里统一压掉，保持轻量 */
-mdui-card.handTypeCard::part(card) {
-    box-shadow: none;
-}
-
-/* 通用方形图标按钮（skin-list.js：button.squareButton，内含图标字体 span） */
-button.squareButton {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+/* 删除按钮（skin-list.js：mdui-button-icon.removeTotem#remove） */
+.skin-items mdui-button-icon.removeTotem {
+    margin-left: auto;
     width: 44px;
     height: 44px;
-    padding: 9px;
-    border: 1px solid transparent;
-    border-radius: var(--tt-radius-md);
-    background-color: var(--tt-surface);
-    color: var(--tt-on-surface);
-    cursor: pointer;
-    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    --shape-corner: var(--tt-radius-md);
 }
 
-/* 方形按钮内的字体图标：尺寸与颜色由按钮文字色继承 */
-button.squareButton .material-symbols-outlined {
-    width: 22px;
-    height: 22px;
+.skin-items mdui-button-icon.removeTotem::part(button) {
+    width: 44px;
+    height: 44px;
+    background-color: var(--tt-error-container);
+    color: var(--tt-on-surface);
+}
+
+.skin-items mdui-button-icon.removeTotem::part(button):hover {
+    background-color: var(--tt-error);
+    color: var(--tt-on-error);
+}
+
+.skin-items mdui-button-icon.removeTotem .material-symbols-outlined {
     font-size: 22px;
     line-height: 1;
-    pointer-events: none;
-    user-select: none;
-}
-
-button.squareButton:active {
-    transform: scale(0.94);
-}
-
-/* 删除按钮（skin-list.js：button.removeTotem.squareButton#remove，内含 delete 图标） */
-.skin-items button.removeTotem {
-    margin-left: auto;
-    background-color: var(--tt-error-container);
-    border-color: transparent;
-}
-
-.skin-items button.removeTotem:hover {
-    background-color: var(--tt-error);
-}
-
-.skin-items button.removeTotem:hover .material-symbols-outlined {
-    color: var(--tt-on-error);
 }
 
 /* ===== 手持物品选择器（仅 baby 模式） ===== */
@@ -319,16 +245,17 @@ button.squareButton:active {
 
 .hand-item-dialog-close {
     flex: 0 0 auto;
+    --shape-corner: 50%;
+    width: 32px;
+    height: 32px;
+}
+
+.hand-item-dialog-close::part(button) {
     width: 32px;
     height: 32px;
     padding: 0;
-    border: 0;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
     color: var(--tt-on-surface);
     background: var(--tt-surface-high);
-    cursor: pointer;
 }
 
 .hand-item-dialog-close .material-symbols-outlined {

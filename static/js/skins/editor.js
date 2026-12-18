@@ -1,14 +1,17 @@
+import { $ } from '../core/state.js';
+import { t } from '../../../src/i18n/i18n.js';
+
 /**
  * 像素编辑器：mdui-dialog 原生 open 属性 + 原生鼠标事件
  * 从 app.js 拆出：不依赖 HTMNode 的 Dialog 封装。
  */
 'use strict';
 
-const editorDialog = $('skinEditorDialog');
-let editorEntry = null;
+export const editorDialog = $('skinEditorDialog');
+export let editorEntry = null;
 
 /** 打开编辑器并重绘已点亮的像素 */
-const openSkinEditor = (entry) => {
+export const openSkinEditor = (entry) => {
     if (!editorDialog) return;
     editorEntry = entry;
     $('title').textContent = t('editorWindowTitle', { name: entry.name });
@@ -58,7 +61,7 @@ const openSkinEditor = (entry) => {
 };
 
 /** 关闭编辑器并清理绘制层 */
-const closeSkinEditor = () => {
+export const closeSkinEditor = () => {
     if (!editorDialog) return;
     editorDialog.open = false;
     $('imagePixelSelected').querySelectorAll('[name="lightPixel"]').forEach(node => node.remove());

@@ -19,12 +19,13 @@
 }
 
 .info-disclosure {
+    display: block;
     min-width: 0;
     border: 1px solid var(--tt-outline-var);
     border-radius: var(--tt-radius-md);
 }
 
-.info-disclosure summary {
+.info-disclosure .info-summary {
     padding: 14px 18px;
     color: var(--tt-primary);
     cursor: pointer;
@@ -32,11 +33,11 @@
     line-height: 1.5;
 }
 
-.info-disclosure summary:hover {
+.info-disclosure .info-summary:hover {
     background-color: var(--tt-surface-low);
 }
 
-.info-disclosure summary:focus {
+.info-disclosure .info-summary:focus-visible {
     outline: 2px solid var(--tt-primary);
     outline-offset: 2px;
 }

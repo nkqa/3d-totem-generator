@@ -1,17 +1,21 @@
+import { applyModelStyle } from '../ui/misc.js';
+import { importPackFile } from '../skins/import.js';
+import { skinOptions } from '../core/state.js';
+
 /**
  * .brarchive 只读解码：Bedrock pack optimization 生成的未压缩文本归档。
- * 依赖：JSZip（传入的 zip 对象）、经典脚本全局作用域。
+ * 依赖：JSZip（传入的 zip 对象）。
  */
 'use strict';
 
-const BRARCHIVE_MAGIC = [0x7d, 0x27, 0x25, 0xb1, 0xa0, 0x52, 0x70, 0x26];
+export const BRARCHIVE_MAGIC = [0x7d, 0x27, 0x25, 0xb1, 0xa0, 0x52, 0x70, 0x26];
 
 /**
  * 解码一个 brarchive 文件。
  * @param {Uint8Array} bytes 文件内容
  * @returns {Object<string, Uint8Array>} 条目名 → 内容
  */
-const decodeBrarchive = (bytes) => {
+export const decodeBrarchive = (bytes) => {
     if (!bytes || bytes.length < 16) throw new Error('brarchive too short');
     for (let i = 0; i < BRARCHIVE_MAGIC.length; i++) {
         if (bytes[i] !== BRARCHIVE_MAGIC[i]) throw new Error('bad brarchive magic');
@@ -43,7 +47,7 @@ const decodeBrarchive = (bytes) => {
  * @param {JSZip} zip 原始资源包
  * @returns {Promise<number>} 解码出的条目数
  */
-const expandBrarchives = async (zip) => {
+export const expandBrarchives = async (zip) => {
     const archives = Object.keys(zip.files).filter((name) => /^__brarchive\/.*\.brarchive$/i.test(name) && !zip.files[name].dir);
     if (archives.length === 0) return 0;
     const folderMap = {
@@ -72,7 +76,7 @@ const expandBrarchives = async (zip) => {
 };
 
 /** 读取 zip 里的 JSON 虚拟文件；失败时返回 null */
-const readZipJson = async (zip, path) => {
+export const readZipJson = async (zip, path) => {
     const file = zip.file(path);
     if (!file) return null;
     try {
@@ -86,7 +90,7 @@ const readZipJson = async (zip, path) => {
  * @param {JSZip} zip 已展开 brarchive 的资源包
  * @returns {Promise<boolean>}
  */
-const isBucketTotemPack = async (zip) => {
+export const isBucketTotemPack = async (zip) => {
     const files = Object.keys(zip.files).filter((path) => /^attachables\/.*\.json$/i.test(path) && !zip.files[path].dir);
     for (const path of files) {
         const json = await readZipJson(zip, path);
@@ -105,8 +109,8 @@ const isBucketTotemPack = async (zip) => {
  * 内置 3D 水桶图腾模板：页面启动时自动加载，用户无需手动导入原 mcpack。
  * 原包已离线把 brarchive 转成普通 JSON，并把 alex.png / steve.png 合并为 skin.png。
  */
-const BUCKET_PACK_BASE = './bedrockSrc/water-bucket-totem/source/';
-const BUCKET_PACK_FILES = [
+export const BUCKET_PACK_BASE = './bedrockSrc/water-bucket-totem/source/';
+export const BUCKET_PACK_FILES = [
     'manifest.json',
     'pack_icon.png',
     'textures/entity/bucket.png',
@@ -127,7 +131,7 @@ const BUCKET_PACK_FILES = [
     'texts/languages.json'
 ];
 
-const loadBuiltinBucketPack = async () => {
+export const loadBuiltinBucketPack = async () => {
     const zip = new JSZip();
     await Promise.all(BUCKET_PACK_FILES.map(async (path) => {
         const url = BUCKET_PACK_BASE + path.split('/').map(encodeURIComponent).join('/') + '?v=1';
@@ -138,7 +142,7 @@ const loadBuiltinBucketPack = async () => {
     return zip;
 };
 
-const startBuiltinBucketPack = () => {
+export const startBuiltinBucketPack = () => {
     loadBuiltinBucketPack().then((zip) => {
         skinOptions.bucketPack = true;
         skinOptions.bucketPackSource = zip;

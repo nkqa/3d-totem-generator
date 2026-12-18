@@ -63,6 +63,7 @@ Friendswine 动作来源与二改（2026-11-27 修正）：
 - 动画修复（2026-11-27）：`friendswine.json` 初版把基础手持变换覆盖成了 `scale=[1,1,1]` / `rotation=[0,0,0]`，导致玩偶在手里变大、朝向错乱，看起来像动画不生效。已改为保留 `totem.json` 的基础变换（position `[±0.5,-3,-6]`、`scale 0.4`），只在关键帧上叠加果冻缩放与 Y 轴 360° 自转。重新导出 mcpack 解包确认：`animations/friendswine.json`、`attachables/totem.json` 的 `animations.friendswine`、`scripts.animate` 的 `!c.is_first_person` 条件均正确写入，`rightitem` / `leftitem` 骨骼名与 Friendswine 几何一致。
 - 第一人称动画（2026-11-27）：原 `scripts.animate` 第一人称走静态 `animation.totem.first_person`，没有果冻/自转，所以第一人称看不到动画。导出时现在按当前模型风格读取对应的 `*_totem_firstperson.json`，保留其 position/rotation/scale 基础值，叠加 Y 轴 360° 自转与 1.5/0.5 果冻缩放，生成 `animations/friendswine_firstperson.json`（`animation.totem.friendswine.first_person`），并把 `scripts.animate` 改为 `friendswine_fp: c.is_first_person` + `friendswine: !c.is_first_person`。
 - 第三人称旋转轴（2026-11-27）：`friendswine.json` 的 rotation 初版沿用第三人称基础 `[90,0,180]`，该角度让坐姿玩偶背朝下平躺，绕 Y 轴转就成了「背贴地打转」。已改为 `[0,0,0] → [0,360,0]`，玩偶腿朝下、身体竖直原地自转，与网页预览一致。
+- 自定义音效（2026-12-05）：选「邦友的酒」动作时，导出包会附带一段 7.45 秒的 ogg 音效（源自 `lv_0_20261205123731.mp4`，用 ffmpeg 转成 44.1kHz 立体声 Vorbis）。实现为纯资源包方案：`sounds/bang_friend_wine.ogg` + `sounds/sound_definitions.json` 覆盖基岩版图腾被使用（保命触发）时播放的原版音效事件 `random.totem`（Mojang 官方示例包中对应 `sounds/random/use_totem`）。这样音效只在图腾实际被使用时播放，拿在手里、切换视角都不会响。已删除早先用 attachable `sound_effects` + 独立动画 `animation.totem.friendswine.sound` 无条件触发的方案。解包验证：ogg 字节与源文件 MD5 一致，音效定义事件为 `random.totem`，`scripts.animate` 只剩第一/第三人称果冻动画。
 
 ## 已知限制
 

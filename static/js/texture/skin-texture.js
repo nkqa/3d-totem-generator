@@ -8,7 +8,7 @@
  * dataURL → 字节数组（用于按内容判断文件头，而非扩展名/MIME）。
  * 参考 minecraft-skin-pack-creator 的 PNG 魔数检测。
  */
-const dataUrlToBytes = (dataUrl) => {
+export const dataUrlToBytes = (dataUrl) => {
     const comma = dataUrl.indexOf(',');
     const meta = dataUrl.slice(5, comma).toLowerCase();
     const body = dataUrl.slice(comma + 1);
@@ -19,16 +19,16 @@ const dataUrlToBytes = (dataUrl) => {
 };
 
 /** PNG 文件头魔数：89 50 4E 47 */
-const isPngBytes = (bytes) => bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+export const isPngBytes = (bytes) => bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
 
 /** 判断 dataURL 的真实内容是否为 PNG（按魔数，不看扩展名或 MIME） */
-const isPngDataUrl = (dataUrl) => {
+export const isPngDataUrl = (dataUrl) => {
     try { return typeof dataUrl === 'string' && dataUrl.startsWith('data:') && isPngBytes(dataUrlToBytes(dataUrl)); }
     catch { return false; }
 };
 
 /** 解码图片：Safari 14.1 无 createImageBitmap 时回退 <img> blob URL */
-const decodeImage = (blob) => {
+export const decodeImage = (blob) => {
     if (typeof createImageBitmap === 'function') return createImageBitmap(blob);
     return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(blob);
@@ -43,7 +43,7 @@ const decodeImage = (blob) => {
  * 任意图片 dataURL 重编码为 PNG：canvas 原尺寸绘制，保留透明通道。
  * 参考 minecraft-skin-pack-creator index.html 的 toPngBytes。
  */
-const ensurePngDataUrl = async (dataUrl) => {
+export const ensurePngDataUrl = async (dataUrl) => {
     if (isPngDataUrl(dataUrl)) return dataUrl;
     const blob = await (await fetch(dataUrl)).blob();
     const bitmap = await decodeImage(blob);
@@ -70,7 +70,7 @@ const ensurePngDataUrl = async (dataUrl) => {
  * @param {number} sourceSize 原图边长
  * @returns {{data: Array, size: number}}
  */
-const normalizeSkinImageData = (imageData, sourceSize) => {
+export const normalizeSkinImageData = (imageData, sourceSize) => {
     const targetSize = 64;
     if (sourceSize === targetSize) return { data: Array.from(imageData), size: targetSize };
 
@@ -92,7 +92,7 @@ const normalizeSkinImageData = (imageData, sourceSize) => {
  * @param {Uint8ClampedArray|Array} imageData 归一化后的 RGBA 像素
  * @param {number} size 归一化边长（64 或 128）
  */
-const detectSmallHand = (imageData, size) => {
+export const detectSmallHand = (imageData, size) => {
     const factor = size / 64;
     let isSmallHand = false;
     for (let i = 0; i < 48 * factor; i++) {
@@ -104,16 +104,16 @@ const detectSmallHand = (imageData, size) => {
 };
 
 /** 生成 size 大小的坐标网格，起点 startPos */
-const getPositionArray = (size = [1, 1], startPos = [0, 0]) =>
+export const getPositionArray = (size = [1, 1], startPos = [0, 0]) =>
     Array.from({ length: size[1] }, (v, _) => Array.from({ length: size[0] }, (v, i) => [startPos[0] + i, startPos[1] + _]))
         .reduce((p, c) => [...p, ...c], []);
 
 /** 把多组 [尺寸, 起点] 展平为一维坐标数组 */
-const getArrayOfPositon = (pos = [[], []]) =>
+export const getArrayOfPositon = (pos = [[], []]) =>
     Array.from(pos, (v, k) => getPositionArray(v[0], v[1])).reduce((p, c) => [...p, ...c], []);
 
 /** 按像素复制（alpha 为 0 的像素跳过） */
-const pasteImagePixel = (editImageArray, copyImageArray, editImgWidth, imgWidth, position = [[0, 0]], drawPosition = [[0, 0]]) => {
+export const pasteImagePixel = (editImageArray, copyImageArray, editImgWidth, imgWidth, position = [[0, 0]], drawPosition = [[0, 0]]) => {
     position.forEach((pos, index) => {
         const [r, g, b, a] = ImageHandle.getPixel(copyImageArray, pos[1] * imgWidth + pos[0]);
         if (a !== 0) {
@@ -143,7 +143,7 @@ const pasteImagePixel = (editImageArray, copyImageArray, editImgWidth, imgWidth,
  * @param {boolean} smallHand true=细手臂（slim）；保留参数以兼容调用方，不影响贴图映射
  * @returns {Promise<string>} 图腾贴图 base64（不含 data: 前缀）
  */
-const buildTotemTexture = (imageData, isSize64, smallHand) => {
+export const buildTotemTexture = (imageData, isSize64, smallHand) => {
     const editWidth = isSize64 ? 16 : 32;
     // 128×128 皮肤与 64×64 皮肤的坐标是 2 倍关系
     const scale = isSize64 ? 1 : 2;

@@ -1,3 +1,6 @@
+import { buildHeldItemGeometry, buildHeldItemTexture, resolveHandItemImage } from './hand-item.js';
+import { getHandItem, skinOptions } from '../core/state.js';
+
 'use strict';
 
 /**
@@ -7,20 +10,20 @@
  * 依赖 libarries/bedrock-skin.min.js 暴露的全局 BedrockSkin。
  */
 
-const TOTEM_PREVIEW_SIZE = 192;
+export const TOTEM_PREVIEW_SIZE = 192;
 /** 略俯视的侧前方视角：能同时看到正面和右侧面，又不会像等距视角那样把头压扁 */
-const TOTEM_PREVIEW_CAMERA = { yaw: 30, pitch: 8, fov: 32, margin: 1.2 };
+export const TOTEM_PREVIEW_CAMERA = { yaw: 30, pitch: 8, fov: 32, margin: 1.2 };
 /**
  * 各姿势的取景角度：
  * 坐姿双腿朝前伸，正视角会被身体挡住，需要更大的偏航角从侧面看；
  * Friendswine 动作基于坐姿叠加果冻压扁/回弹与整体自转，取景同样从侧前方看。
  */
-const TOTEM_PREVIEW_CAMERAS = {
+export const TOTEM_PREVIEW_CAMERAS = {
     bucket: { yaw: 30, pitch: 16, fov: 32, margin: 1.6 },
     sitting: { yaw: 58, pitch: 20, fov: 32, margin: 1.15 },
     friendswine: { yaw: 58, pitch: 20, fov: 38, margin: 1.45 }
 };
-const TOTEM_PREVIEW_MODELS = {
+export const TOTEM_PREVIEW_MODELS = {
     slim: 'totem_left_slim.geo.json',
     small: 'totem_left_small.geo.json',
     slimSit: 'totem_left_slim_sit.geo.json',
@@ -44,22 +47,22 @@ const TOTEM_PREVIEW_MODELS = {
     bucketPlayerSlim: '../water-bucket-totem/source/models/entity/Ancxliy4.json'
 };
 
-const totemPreviewGeometries = new Map();
-const totemPreviewTextures = new Map();
+export const totemPreviewGeometries = new Map();
+export const totemPreviewTextures = new Map();
 /** 几何文件版本号：改动模型文件或手持物品预览逻辑时同步递增，避免浏览器沿用旧缓存 */
-const TOTEM_GEOMETRY_VERSION = 53;
+export const TOTEM_GEOMETRY_VERSION = 53;
 
 /**
  * 手持物品预览：把导出的物品薄片几何当作 BedrockSkin 的 animated 层叠加渲染。
  * animated 层与主几何共用同一套骨骼变换，因此物品会像游戏里一样跟随图腾动画。
  * 库的 wi() 只认 identifier 以 geometry.animated_32x32 开头的几何（type=2）。
  */
-const TOTEM_PREVIEW_HELD_GEOMETRY_ID = 'geometry.animated_32x32_held_item';
-let totemPreviewHeldGeometryPromise = null;
-const totemPreviewHeldTextures = new Map();
+export const TOTEM_PREVIEW_HELD_GEOMETRY_ID = 'geometry.animated_32x32_held_item';
+export let totemPreviewHeldGeometryPromise = null;
+export const totemPreviewHeldTextures = new Map();
 
 /** 解析物品薄片几何，取 leftitem 那份并改成 animated identifier（预览只用左手模型） */
-const loadTotemPreviewHeldGeometry = () => {
+export const loadTotemPreviewHeldGeometry = () => {
     if (!totemPreviewHeldGeometryPromise) {
         totemPreviewHeldGeometryPromise = Promise.resolve().then(() => {
             if (typeof buildHeldItemGeometry !== 'function' || typeof BedrockSkin.parseGeometry !== 'function') return null;
@@ -73,7 +76,7 @@ const loadTotemPreviewHeldGeometry = () => {
 };
 
 /** 读取并缓存物品贴图像素（64×32 base64 PNG → RGBA，左半正面、右半镜像背面） */
-const loadTotemPreviewHeldTexture = (base64) => {
+export const loadTotemPreviewHeldTexture = (base64) => {
     if (!totemPreviewHeldTextures.has(base64)) {
         totemPreviewHeldTextures.set(base64, new Promise((resolve, reject) => {
             try { resolve(BedrockSkin.decodeImage(decodeTotemBase64(base64))); }
@@ -84,13 +87,13 @@ const loadTotemPreviewHeldTexture = (base64) => {
 };
 
 /** Friendswine 动作：果冻压扁/回弹 + 绕 Y 轴自转，周期与模组一致（0.91667 秒） */
-const TOTEM_FRIENDSWINE_ANIMATION = `{"format_version":"1.8.0","animations":{"animation.totem.friendswine":{"loop":true,"animation_length":0.91667,"bones":{${['leftitem', 'rightitem'].map((bone) => `"${bone}":{"rotation":{"0.0":[0,0,0],"0.91667":[0,360,0]},"scale":{"0.0":[1,1,1],"0.25":[1.5,0.5,1],"0.45833":[1,1,1],"0.70833":[1.5,0.5,1],"0.91667":[1,1,1]}}`).join(',')}}}}}`;
-let totemFriendswineAnimation;
+export const TOTEM_FRIENDSWINE_ANIMATION = `{"format_version":"1.8.0","animations":{"animation.totem.friendswine":{"loop":true,"animation_length":0.91667,"bones":{${['leftitem', 'rightitem'].map((bone) => `"${bone}":{"rotation":{"0.0":[0,0,0],"0.91667":[0,360,0]},"scale":{"0.0":[1,1,1],"0.25":[1.5,0.5,1],"0.45833":[1,1,1],"0.70833":[1.5,0.5,1],"0.91667":[1,1,1]}}`).join(',')}}}}}`;
+export let totemFriendswineAnimation;
 /** 每张画布当前的动画帧循环状态 */
-const totemPreviewAnimations = new WeakMap();
+export const totemPreviewAnimations = new WeakMap();
 
 /** 读取并缓存解析后的几何（取左手的两个模型即可，左右几何互为镜像） */
-const loadTotemPreviewGeometry = (key) => {
+export const loadTotemPreviewGeometry = (key) => {
     if (!totemPreviewGeometries.has(key)) {
         totemPreviewGeometries.set(key,
             fetch(`./bedrockSrc/model/${TOTEM_PREVIEW_MODELS[key]}?v=${TOTEM_GEOMETRY_VERSION}`)
@@ -100,7 +103,7 @@ const loadTotemPreviewGeometry = (key) => {
     return totemPreviewGeometries.get(key);
 };
 
-const decodeTotemBase64 = (base64) => {
+export const decodeTotemBase64 = (base64) => {
     const binary = atob(base64);
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
@@ -108,7 +111,7 @@ const decodeTotemBase64 = (base64) => {
 };
 
 /** 读取并缓存图腾贴图（base64 PNG → RGBA 像素） */
-const loadTotemPreviewTexture = (base64) => {
+export const loadTotemPreviewTexture = (base64) => {
     if (!totemPreviewTextures.has(base64)) {
         totemPreviewTextures.set(base64, new Promise((resolve, reject) => {
             try {
@@ -122,9 +125,9 @@ const loadTotemPreviewTexture = (base64) => {
 };
 
 /** 水桶本体贴图（textures/entity/bucket.png），与人物皮肤贴图分开加载 */
-const BUCKET_PREVIEW_TEXTURE_PATH = '../water-bucket-totem/source/textures/entity/bucket.png';
-let bucketPreviewTexturePromise = null;
-const loadBucketPreviewTexture = () => {
+export const BUCKET_PREVIEW_TEXTURE_PATH = '../water-bucket-totem/source/textures/entity/bucket.png';
+export let bucketPreviewTexturePromise = null;
+export const loadBucketPreviewTexture = () => {
     if (!bucketPreviewTexturePromise) {
         bucketPreviewTexturePromise = fetch(`./bedrockSrc/model/${BUCKET_PREVIEW_TEXTURE_PATH}?v=${TOTEM_GEOMETRY_VERSION}`)
             .then((response) => response.arrayBuffer())
@@ -144,7 +147,7 @@ const loadBucketPreviewTexture = () => {
  * 模型的 UV 本身就是标准玩家皮肤布局，用原始皮肤渲染才能还原出完整的立体人偶。
  * 只有拿不到原始皮肤时才退回图腾贴图。
  */
-const totemPreviewTextureSource = (entry) => {
+export const totemPreviewTextureSource = (entry) => {
     const data = typeof entry.data === 'string' ? entry.data : '';
     const mark = data.indexOf('base64,');
     if (mark !== -1) return data.slice(mark + 7);
@@ -159,7 +162,7 @@ const totemPreviewTextureSource = (entry) => {
  * @param {Object} camera 取景参数
  * @param {Object} animation BedrockSkin 动画对象（Friendswine 动态预览时传入）
  */
-const drawTotemPreview = (canvas, geometry, texture, camera, animation, animatedLayer) => {
+export const drawTotemPreview = (canvas, geometry, texture, camera, animation, animatedLayer) => {
     // 库的 animated 层不会读取图层自带的 geometry：它会从主 geometry 数组里按
     // identifier 前缀 geometry.animated_32x32 找对应几何，并把贴图层叠加上去。
     // 所以要把物品几何合并进 geometry，主 identifier 仍然指向图腾本体。
@@ -221,7 +224,7 @@ const drawTotemPreview = (canvas, geometry, texture, camera, animation, animated
  * @param {HTMLCanvasElement} canvas 卡片里的画布
  * @param {Object} entry 皮肤条目
  */
-const renderTotemPreview = (canvas, entry) => {
+export const renderTotemPreview = (canvas, entry) => {
     if (!canvas || !entry || typeof BedrockSkin === 'undefined') return;
     if (skinOptions.modelPose === 'in-bucket') {
         const textureSource = totemPreviewTextureSource(entry);

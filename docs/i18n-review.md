@@ -1,6 +1,6 @@
 # i18n 翻译审查与修改清单
 
-> 范围：`src/i18n/*.json`（11 个语言）
+> 范围：`src/i18n/*.json`（10 个语言）
 > 参考基准：`D:\repos\mc-skin-wallpapers-creator\static\js\i18n`
 > 说明：文言文（lzh）不允许保留英文品牌名与阿拉伯数字，品牌名一律中译，数字一律中文。
 
@@ -14,7 +14,6 @@
 | zh_hant | 當個創世神 | 我的世界 | 修改 |
 | zh_meme | 我的世界 | 我的世界 | 保持 |
 | ja | マインクラフト | Minecraft / MINECRAFT | 修改 |
-| ja_cn | 鉱芸 | 我的世界 | 修改 |
 | ko | 마인크래프트 | 마인크래프트 | 保持 |
 | ru | Minecraft | Minecraft | 保持 |
 | en_us | Minecraft | Minecraft | 保持 |
@@ -32,7 +31,7 @@
 | sourceNeko | 统一为 `NekoSkin（skin.mcneko.com）`（lzh 除外，保持中译） |
 | sourceMcskin | 统一为「红石皮肤站／Redstone Skin（mcskin.com.cn）」（lzh 保持「紅石皮站」） |
 | onlineTitle | 参考写法是「获取玩家皮肤（由第三方服务提供）」，不再用「在线皮肤」 |
-| 基岩互通服务器 | 专有服务名，统一写 Geyser（lzh/ja_cn 写「間歇泉」，lzh 不允许英文） |
+| 基岩互通服务器 | 专有服务名，统一写 Geyser（lzh 写「間歇泉」，不允许英文） |
 | Xbox 用户名 | 改为「Xbox 玩家代号（Gamertag）」 |
 | Mojang | 中文（zh_hans/zh_hant/yue）写 Mojang，不用「魔赞」 |
 
@@ -83,19 +82,6 @@
 - [x] `getSkinStep1` → Java 版は正規アカウントの ID
 - [x] `siteNoAvailableSkin` → {site} には {name} の利用可能なスキンがありません
 - [x] `packNamePlaceholder` → パック名...
-
-### ja_cn.json
-- [x] 游戏名 → 鉱芸
-- [x] 词汇统一：皮膚 → 皮肌、玩家 → 戯者、基岩版 → 統合版、服務 → 役務、使用者名 → 利用者名
-- [x] `sourceLabel` → 取得元
-- [x] `sourceOfficial` → 公式役務
-- [x] `sourceNeko` → NekoSkin（skin.mcneko.com）
-- [x] `sourceMcskin` → 紅石皮肌站（mcskin.com.cn）
-- [x] `onlineTitle` → 戯者皮肌取得（外部役務）
-- [x] `playerBedrockPlaceholder`、`getSkinStep1` → 乂匣遊戯札
-- [x] `noBedrockSkin`、`getSkinStep1` → 間歇泉
-- [x] `packNamePlaceholder` → 包名...
-- [x] `sourceCode` → 源碼
 
 ### ko.json
 - [x] `onlineTitle` → 플레이어 스킨 가져오기 (제3자 서비스 제공)
@@ -169,45 +155,27 @@
 ## 四、执行记录
 
 - 已按清单完成 11 个语言文件的修改。
-- 额外统一：`ja_cn` 中 download / server / browser / data / service / editor / file / site 等英文名词改为中文。
+
 - 额外统一：`ja` 的 Github 改为 GitHub，其余语言同步。
 - 校验：全部 JSON 可解析，key 与占位符与 `zh_hans` 完全一致。
 
-## 五、ja_cn 偽中国語专项修正（2026-11-13）
-
-- 移除文言语法与虚词：之、汝、於、而、否則、或、上列表 / 站上、此網站何。
-- 改为日文汉字表达：当站、貴方、頁、一覧、站位、独自、通信、対応版、取得（替代下載）、大小、素材包、一括、子供、標準 / 細身。
-- 日文字形统一：与、賛、簡、編集。
-- 非日文词替换：碼庫 → 源庫、社区 → 共同体、反馈 → 報告、瀏覽器 → 閲覧機能、放開 + 檔 → 文書導入。
-- 校验：ja_cn 的 key 与占位符与 `zh_hans` 一致。
-
-## 六、文言与偽中国語去拉丁化（2026-11-15）
+## 五、文言去拉丁化（2026-11-15）
 
 - 规则：除域名、路径、`{}` 占位符与 HTML 标签外，不出现拉丁字母。
 - lzh：PNG → 無損圖；.mcpack / .zip → 基岩皮包、壓縮包；WebView → 內嵌瀏覽器；.bin → 其綴；Asaki Yuki → 阿薩基·優紀；English (US) → 英語（美國）；Bahasa Indonesia → 印尼語。
-- ja_cn：3D → 三次元；PNG → 無損図；.mcpack / .zip → 基岩皮肌包、圧縮包；drag & drop → 拖放；LittleSkin / NekoSkin → 小皮肌站 / 猫皮肌；ID → 識別子；Gamertag → 遊戯札；CustomSkinLoader → 自定皮肌読込器；API → 接口；HTTP → 通信応答；Chromium / Google Chrome / Microsoft Edge / Kiwi Browser → 鉻 / 谷歌 / 微軟縁 / 奇異鳥；Light Totem Editor → 光図騰編集器；Asaki Yuki → 阿佐木由紀；English (US) → 英語（米国）；Bahasa Indonesia → 印尼語。
 - 保留：域名、`/csl/` 路径、`{}` 占位符。
-- 校验：两个文件均无剩余拉丁文字，键与占位符与 `zh_hans` 一致。
+- 校验：该文件无剩余拉丁文字，键与占位符与 `zh_hans` 一致。
 
-## 七、GitHub 与译者署名（2026-11-24）
+## 六、GitHub 与译者署名（2026-11-24）
 
-- GitHub：`ja_cn` 用「源庫」，`lzh` 用「碼庫」；其余语言一律保留「GitHub」，`githubOriginal` 同步。
-- 译者署名：中文系（zh_hans／zh_hant／zh_meme／yue／lzh）用「喵可酱／喵可醬」并按字形切换；`ja` 用「ねこかわ」；`ja_cn` 用「猫可愛」；`ko`／`ru`／`en_us`／`id` 保留原名「MeowcoQAQ」。
+- GitHub：`lzh` 用「碼庫」，其余语言一律保留「GitHub」，`githubOriginal` 同步。
+- 译者署名：中文系（zh_hans／zh_hant／zh_meme／yue／lzh）用「喵可酱／喵可醬」并按字形切换；`ja` 用「ねこかわ」；`ko`／`ru`／`en_us`／`id` 保留原名「MeowcoQAQ」。
 - `translator` 只保留标签，新增 `translatorName` 承载译名；`index.html` 与 12 个 `lang-pages` 的译者名改为 `translatorName` 链接，指向 https://meowco.cn。
 - `lang-pages` 的静态回退文案同步为「GitHub」，避免未加载 JS 时仍显示旧译名。
 - 俄语译者标签由「Перевод」修正为「Переводчик」。
 - 校验：全部 JSON 的 key 与占位符保持一致。
 
-## 八、ja_cn 清除英文与中文独有词（2026-11-27）
-
-- 英文缩写：`QQ群組` → `群組`；域名文案：`猫皮肌（skin.mcneko.com）` → `猫皮肌（皮肌站）`、`紅石皮肌站（mcskin.com.cn）` → `紅石皮肌站（皮肌站）`。
-- 模型/动作新增词条去中文独有词并统一日语汉字：`模型风格` → `模型様式`、`标准` → `標準`、`Chibi` → `小人`、`动作` → `動作`、`站着` → `立`、`坐着` → `座`、`朋友的酒` → `友之酒`。
-- 语言选择列表改为日语汉字表达：`簡体中文` → `簡体漢語`、`梗体中文` → `梗体漢語`、`繁體中文` → `繁体漢語`、`粵語` → `広東語`、`한국어` → `朝鮮語`、`Русский` → `露語`、`印尼語` → `印度尼西亜語`。
-- 同步清理中文技术词：`本地/在線/跨域/請求/暫時/資料/或` → `手元/線上/別起源/要請/一時/情報/又`，并改写「不保存文件名」为日语汉字语序。
-- 保留：路径 `/csl/`、`{}` 占位符与 HTML 标签；这些属于路径/模板语法，不是译文。域名也不作为文案直显：`猫皮肌（skin.mcneko.com）` → `猫皮肌（皮肌站）`、`紅石皮肌站（mcskin.com.cn）` → `紅石皮肌站（皮肌站）`。
-- 校验：`ja_cn` 除路径与模板标记外无拉丁字母，无韩文/西里尔字母，key 与占位符与 `zh_hans` 一致。
-
-## 九、文言版 Chibi 翻译（2026-11-27）
+## 七、文言版 Chibi 翻译（2026-11-27）
 
 - `lzh.json`：`modelStyleChibi` 由 `Chibi` 改为文言/汉字表达 `小人`。
 - `lzh_hans` 从 `lzh` 派生，`小人` 无需简繁转换，会同步生效。

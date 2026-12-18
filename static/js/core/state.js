@@ -1,20 +1,22 @@
+import { DEFAULT_HAND_ITEM } from '../preview/hand-item.js';
+
 /**
  * 共享状态与通用工具
  * 从 app.js 拆出：全局状态、皮肤数据、DOM 快捷查询、toast 提示。
- * 本文件与其它分片同为经典脚本（顶层声明在全局作用域互相可见）。
+ * 本文件是 ES module，其它模块按需 import。
  */
 'use strict';
 
 // 与壁纸站统一：MDUI 从品牌橙生成整套深色色板（暖棕表面、高亮主色）。
 // 原先手写的紫色系 token 覆盖已移除，组件颜色全部跟随这一套色阶。
 // 页面初始 class 为 mdui-theme-dark，若库晚于本脚本就绪，DOMContentLoaded 后补设一次。
-const applyColorScheme = () => {
+export const applyColorScheme = () => {
     if (window.mdui && mdui.setColorScheme) mdui.setColorScheme('#ff9800');
 };
 applyColorScheme();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyColorScheme);
 
-const skinOptions = {
+export const skinOptions = {
     isJava: true,
     packname: 'Pack name...',
     /** 全局模型风格：standard | baby | chibi */
@@ -42,16 +44,16 @@ const skinOptions = {
  * @property {Object} handItem 手持物品 { id, source, data }，缺失按 none 处理
  */
 /** @type {Record<string, SkinEntry>} */
-const skinData = {};
+export const skinData = {};
 
 /** 取皮肤手持物品配置，旧数据缺失时按 none 处理 */
-const getHandItem = (data) => (data && data.handItem) || DEFAULT_HAND_ITEM;
+export const getHandItem = (data) => (data && data.handItem) || DEFAULT_HAND_ITEM;
 
 /** DOM 快捷查询 */
-const $ = (id) => document.getElementById(id);
+export const $ = (id) => document.getElementById(id);
 
 /** mdui-snackbar 提示，SDK 缺失时回退 alert */
-const toast = (message) => {
+export const toast = (message) => {
     if (typeof mdui !== 'undefined' && typeof mdui.snackbar === 'function') {
         mdui.snackbar({ message, timeout: 3000 });
     } else {
@@ -60,5 +62,5 @@ const toast = (message) => {
 };
 
 /** 15 位随机皮肤 ID（原版 skinID 生成规则） */
-const randomSkinID = () =>
+export const randomSkinID = () =>
     Array.from({ length: 15 }, () => Math.floor(Math.random() * 15).toString(15)).join('');

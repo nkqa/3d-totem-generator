@@ -6,29 +6,27 @@
 <!-- 网站信息对齐原版 index.html -->
 <title>我的世界 3D 图腾生成 - Minecraft(我的世界)MCNeko中文论坛</title>
 <meta name="keywords" content="mcneko,3d图腾,我的世界,Minecraft,3D材质,MC,MC图腾,我的世界图腾,我的世界图腾材质包,自定义图腾,自定义不死图腾,不死图腾贴图,3D不死图腾,自定义3D图腾,3d totem,一键图腾,图腾材质包,1.20图腾材质,图腾材质包下载" />
-<meta name="description" content="这里是3d图腾生成工具网站，您可以在此处将您的皮肤上传至网站，支持多个皮肤同时上传！" />
+<meta name="description" content="3D 图腾生成器：上传你的《我的世界》皮肤，一键生成专属 3D 不死图腾材质包，支持多个皮肤同时上传。" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://www.mcneko.com/tools/3dtotem/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="3D 图腾生成器" />
+<meta property="og:url" content="https://www.mcneko.com/tools/3dtotem/" />
+<meta property="og:title" content="我的世界 3D 图腾生成 - Minecraft(我的世界)MCNeko中文论坛" />
+<meta property="og:description" content="3D 图腾生成器：上传你的《我的世界》皮肤，一键生成专属 3D 不死图腾材质包，支持多个皮肤同时上传。" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="我的世界 3D 图腾生成 - Minecraft(我的世界)MCNeko中文论坛" />
+<meta name="twitter:description" content="3D 图腾生成器：上传你的《我的世界》皮肤，一键生成专属 3D 不死图腾材质包，支持多个皮肤同时上传。" />
+<script id="structuredData" type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"3D 图腾生成器","url":"https://www.mcneko.com/tools/3dtotem/","description":"3D 图腾生成器：上传你的《我的世界》皮肤，一键生成专属 3D 不死图腾材质包，支持多个皮肤同时上传。","applicationCategory":"DesignApplication","operatingSystem":"Web","isAccessibleForFree":true,"inLanguage":["zh-CN","zh-TW","yue-Hant-HK","lzh-Hant","lzh-Hans","ja-JP","ko-KR","en-US","ru-RU","id-ID","de-DE"]}</script>
 <!-- 旧浏览器补丁：必须早于 MDUI / HTMNode 等第三方库执行（Safari 12 等） -->
 <script src="./src/script/polyfills.js"></script>
-<!-- MDUI 2 组件库 -->
-<link rel="stylesheet" href="./libarries/mdui.css">
-<script src="./libarries/mdui.global.js"></script>
-<!-- 图标字体与壁纸站一致：Material Symbols Outlined（在线 Google Fonts CDN） -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=swap" media="print" onload="this.media='all'" data-icon-font>
-<!-- 图标字体加载器：失败自动重试，最多请求 10 次，成功后不再重复请求 -->
-<script src="./src/script/icon-font.js?v=1"></script>
-<script>
-(function () {
-	if (!('serviceWorker' in navigator)) return;
-	var host = location.hostname;
-	if (location.protocol !== 'https:' && host !== 'localhost' && host !== '127.0.0.1') return;
-	if (window.top !== window.self) return;
-	var base = (typeof SITEURL === 'string' && SITEURL) ? SITEURL : '/';
-	if (base.charAt(base.length - 1) !== '/') base += '/';
-	window.addEventListener('load', function () {
-		navigator.serviceWorker.register(base + 'static/js/sw.js', { scope: base }).catch(function () {});
-	});
-})();
-</script>
+<!-- MDUI 2 组件库：与其它工具统一（jsdmirror CDN + 同步 global 脚本 + 内联主题色） -->
+<link rel="stylesheet" href="https://cdn.jsdmirror.com/npm/mdui@2/mdui.css">
+<link rel="stylesheet" href="https://gstatic.aby.pub/css2?family=Material+Symbols+Outlined:FILL@0..1&display=swap">
+<script src="https://cdn.jsdmirror.com/npm/mdui@2/mdui.global.js"></script>
+<script>mdui.setColorScheme('#ff9800');</script>
+<script src="./src/script/sw-register.js"></script>
 <!-- ... -->
 <script src="/static/js/clarity.js"></script>
 <!-- 全新 MDUI 主题样式（按职责拆分为多个分片，tokens 必须最先加载） -->
@@ -42,9 +40,7 @@
 <link rel="stylesheet" href="./src/style/mdui-responsive.css?v=3">
 <!-- 界面像素字体：与 mc-skin-wallpapers-creator 相同的 fusion-pixel 字体，按 html[data-font-lang] 切换区域字形 -->
 <link rel="stylesheet" href="./src/style/fonts.css">
-<!-- 多语言：语言集合与词典结构对齐 mc-skin-wallpapers-creator/static/js/i18n -->
-<script src="./src/i18n/simplified.js?v=2"></script>
-<script src="./src/i18n/i18n.js?v=6"></script>
+<!-- 多语言：语言集合与词典结构对齐 mc-skin-wallpapers-creator/static/js/i18n（模块入口 app.js 会引入） -->
 </head>
 <body>
 
@@ -62,11 +58,11 @@
         <mdui-menu-item value="lzh">文言</mdui-menu-item>
         <mdui-menu-item value="lzh_hans">简体文言</mdui-menu-item>
         <mdui-menu-item value="ja">日本語</mdui-menu-item>
-        <mdui-menu-item value="ja_cn">偽中国語</mdui-menu-item>
         <mdui-menu-item value="ko">한국어</mdui-menu-item>
         <mdui-menu-item value="en_us">English (US)</mdui-menu-item>
         <mdui-menu-item value="ru">Русский</mdui-menu-item>
         <mdui-menu-item value="id">Bahasa Indonesia</mdui-menu-item>
+        <mdui-menu-item value="de">Deutsch</mdui-menu-item>
       </mdui-menu>
     </mdui-dropdown>
   </div>
@@ -78,7 +74,6 @@
     <div>
       <div class="eyebrow">MINECRAFT 3D TOTEM GENERATOR</div>
       <h1 data-i18n="introTitle">3D 图腾生成</h1>
-      <p data-i18n="intro">这个网站用于生成您的皮肤在《我的世界》中的 3D 图腾，非常易于使用，只需要上传皮肤并下载它！</p>
     </div>
   </div>
 
@@ -177,7 +172,7 @@
           <div class="model-style-group">
             <mdui-chip variant="filter" selectable selected data-model-pose="standing"><span data-i18n="poseStanding">站着</span></mdui-chip>
             <mdui-chip variant="filter" selectable data-model-pose="sitting"><span data-i18n="poseSitting">坐着</span></mdui-chip>
-            <mdui-chip variant="filter" selectable data-model-pose="friendswine"><span data-i18n="poseFriendswine">朋友的酒</span></mdui-chip>
+            <mdui-chip variant="filter" selectable data-model-pose="friendswine"><span data-i18n="poseFriendswine">邦友的酒</span></mdui-chip>
             <mdui-chip variant="filter" selectable data-model-pose="in-bucket" hidden><span data-i18n="poseInBucket">在桶里</span></mdui-chip>
           </div>
         </div>
@@ -199,9 +194,10 @@
   <section class="site-information" aria-labelledby="site-info-title">
     <h2 id="site-info-title" data-i18n="siteInfo">网站信息</h2>
     <div class="information-grid">
-      <details class="info-disclosure">
-        <summary><span data-i18n="infoHeading">信息</span></summary>
-        <div class="info-body">
+      <mdui-collapse class="info-disclosure">
+        <mdui-collapse-item value="info">
+          <div slot="header" class="info-summary"><span data-i18n="infoHeading">信息</span></div>
+          <div class="info-body">
               <h3 class="info-title" data-i18n="infoHeading">信息</h3>
               <p class="info-line" data-i18n="developer">开发者: Asaki Yuki</p>
               <p class="info-line"><span data-i18n="translator">译者: </span><a href="https://meowco.cn" target="_blank" rel="noopener"><span data-i18n="translatorName">MeowcoQAQ</span></a></p>
@@ -212,10 +208,12 @@
               <p class="info-line" data-i18n="whatIsText">这个网站用于生成您的皮肤在《我的世界》中的3D图腾</p>
 
         </div>
-      </details>
-      <details class="info-disclosure" id="usage-guide">
-        <summary><span data-i18n="howToTitle">怎么使用该工具？</span></summary>
-        <div class="info-body">
+        </mdui-collapse-item>
+      </mdui-collapse>
+      <mdui-collapse class="info-disclosure" id="usage-guide">
+        <mdui-collapse-item value="usage">
+          <div slot="header" class="info-summary"><span data-i18n="howToTitle">怎么使用该工具？</span></div>
+          <div class="info-body">
               <h3 class="info-title" data-i18n="howToTitle">怎么使用该工具？</h3>
               <p class="info-line" data-i18n="howToText">非常易于使用，只需要上传皮肤并下载它！</p>
 
@@ -233,7 +231,8 @@
               <h3 class="info-title" data-i18n="tipsTitle">提示</h3>
               <p class="info-line" data-i18n="tipsText">在选择粗手臂和细手臂时，白色为选中，黑色为未选中</p>
         </div>
-      </details>
+        </mdui-collapse-item>
+      </mdui-collapse>
     </div>
   </section>
 </main>
@@ -247,6 +246,7 @@
     <span class="footer-sep" aria-hidden="true">|</span>
     <a href="/tools/" data-i18n="moreTools">更多工具</a>
   </div>
+  <div class="footer-operated" data-i18n-html="footerOperated">由 <a href="https://meowco.cn" target="_blank" rel="nofollow noopener">MeowcoQAQ</a> 运营</div>
 </footer>
 
 <!-- 皮肤编辑器对话框（skin-editor.js 直接用 mdui-dialog 原生 open 属性控制） -->
@@ -269,7 +269,7 @@
 <mdui-dialog id="handItemDialog" close-on-overlay-click close-on-esc class="hand-item-dialog">
   <div slot="header" class="hand-item-dialog-head">
     <span class="hand-item-dialog-title" data-i18n="handItemLabel">手持物品</span>
-    <button type="button" class="hand-item-dialog-close" data-hand-item-dialog-close aria-label="关闭" data-i18n-aria-label="handItemDialogClose"><span class="material-symbols-outlined">close</span></button>
+    <mdui-button-icon class="hand-item-dialog-close" data-hand-item-dialog-close variant="standard" aria-label="关闭" data-i18n-aria-label="handItemDialogClose"><span class="material-symbols-outlined">close</span></mdui-button-icon>
   </div>
   <div class="hand-item-dialog-body">
     <div class="hand-item-controls">
@@ -299,19 +299,8 @@
 <script src="./libarries/FetchObject.min.js"></script>
 <!-- bedrock-skin：Minecraft 基岩模型软件光栅化（卡片 3D 预览用） -->
 <script src="./libarries/bedrock-skin.min.js?v=1"></script>
-<!-- MDUI 页面逻辑（按职责拆分，依赖顺序从上到下）
-     state → texture → list → import → online → editor → export → misc -->
-<script src="./src/script/skin-state.js?v=9"></script>
-<script src="./src/script/brarchive.js?v=4"></script>
-<script src="./src/script/hand-item.js?v=10"></script>
-<script src="./src/script/skin-texture.js?v=3"></script>
-<script src="./src/script/totem-preview.js?v=56"></script>
-<script src="./src/script/skin-list.js?v=15"></script>
-<script src="./src/script/skin-import.js?v=12"></script>
-<script src="./src/script/skin-online.js?v=4"></script>
-<script src="./src/script/skin-editor.js?v=2"></script>
-<script src="./src/script/skin-export.js?v=26"></script>
-<script src="./src/script/skin-misc.js?v=8"></script>
+<!-- 页面逻辑统一从 app.js 进入，具体实现按功能分目录存放在 static/js/ 下 -->
+<script type="module" src="./static/js/app.js"></script>
 
 </body>
 </html>

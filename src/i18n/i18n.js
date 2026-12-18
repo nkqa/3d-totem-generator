@@ -1,15 +1,14 @@
 /**
- * 多语言支持（经典脚本版）
+ * 多语言支持（ES module 版）
  * 语言集合与词典结构对齐 mc-skin-wallpapers-creator/static/js/i18n：
  * 每种语言一份扁平 JSON 词典，t(key, params) 取文案，data-i18n* 绑定静态文本，
- * 切语言时统一刷新并通过 Cookie 记住选择。本站不使用 ES Module，
- * 因此把同样的 API 暴露为 window.i18n / window.t，供其它经典脚本直接调用。
+ * 切语言时统一刷新并通过 Cookie 记住选择。
+ * 词典 JSON 仍放在 src/i18n/（nginx 的 $mc_lang_dict 指向这里，路径不能动）。
  */
-(function () {
-    'use strict';
+import { toSimplified } from './simplified.js';
+import { toast } from '../../static/js/core/state.js';
 
-    const SCRIPT_URL = document.currentScript ? document.currentScript.src : location.href;
-    const DICTIONARY_BASE = new URL('./', SCRIPT_URL);
+    const DICTIONARY_BASE = new URL('./', import.meta.url);
 
     // 语言代码 → BCP 47（写进 <html lang>，也用于字体回退）
     const locales = {
@@ -20,11 +19,11 @@
         lzh: 'lzh-Hant',
         lzh_hans: 'lzh-Hans',
         ja: 'ja-JP',
-        ja_cn: 'ja-CN',
         ko: 'ko-KR',
         en_us: 'en-US',
         ru: 'ru-RU',
-        id: 'id-ID'
+        id: 'id-ID',
+        de: 'de-DE'
     };
     // 简体文言不单独维护词典：加载时把 lzh 词典逐字转换成简体
     const derivedLanguages = { lzh_hans: 'lzh' };
@@ -47,11 +46,11 @@
         lzh: '文言',
         lzh_hans: '简体文言',
         ja: '日本語',
-        ja_cn: '偽中国語',
         ko: '한국어',
         en_us: 'English (US)',
         ru: 'Русский',
-        id: 'Bahasa Indonesia'
+        id: 'Bahasa Indonesia',
+        de: 'Deutsch'
     };
 
     let language = 'zh_hans';
@@ -237,10 +236,11 @@
         if (languageTag === 'yue' || (languageTag === 'zh' && rest.includes('yue'))) return 'yue';
         if (languageTag === 'zh' && rest.includes('meme')) return 'zh_meme';
         if (languageTag === 'lzh') return rest.includes('hans') ? 'lzh_hans' : 'lzh';
-        if (languageTag === 'ja') return rest.includes('cn') ? 'ja_cn' : 'ja';
+        if (languageTag === 'ja') return 'ja';
         if (languageTag === 'ko') return 'ko';
         if (languageTag === 'en') return 'en_us';
         if (languageTag === 'ru') return 'ru';
+        if (languageTag === 'de') return 'de';
         if (languageTag === 'id' || languageTag === 'in') return 'id';
         if (languageTag === 'zh') return rest.includes('hant') || rest.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh_hant' : 'zh_hans';
         return '';
@@ -254,7 +254,7 @@
         return 'en_us';
     }
 
-    // 页面地址上的 ?lang= 优先于 Cookie，支持内部代码（ja_cn）与 BCP 47（ja-CN）
+    // 页面地址上的 ?lang= 优先于 Cookie，支持内部代码（zh_hans）与 BCP 47（ja-JP）
     function readLanguageQuery() {
         try {
             const value = new URLSearchParams(location.search).get('lang');
@@ -315,14 +315,45 @@
         window.addEventListener('focus', recheck);
     }
 
+    // Open Graph 的 og:locale 取值，与壁纸生成器的 SEO 规则一致
+    const OG_LOCALES = {
+        zh_hans: 'zh_CN', zh_meme: 'zh_CN', zh_hant: 'zh_TW', yue: 'yue_HK',
+        lzh: 'lzh', lzh_hans: 'lzh_Hans', ja: 'ja_JP', ko: 'ko_KR',
+        en_us: 'en_US', ru: 'ru_RU', id: 'id_ID', de: 'de_DE'
+    };
+
+    function setMetaContent(selector, value) {
+        if (typeof value !== 'string' || value === '') return;
+        const element = document.querySelector(selector);
+        if (element) element.setAttribute('content', value);
+    }
+
     function updateDocumentMeta() {
         document.documentElement.lang = locale();
         // 界面像素字体按语言切换区域字形（fonts.css 消费 data-font-lang）
         document.documentElement.dataset.fontLang = isLanguage(language) ? language : '';
         // 标题结尾与壁纸生成器保持一致，统一带上站点署名后缀。
-        document.title = `${t('title')} - Minecraft(我的世界)MCNeko中文论坛`;
-        const description = document.querySelector('meta[name="description"]');
-        if (description) description.content = t('metaDescription');
+        const title = `${t('title')} - Minecraft(我的世界)MCNeko中文论坛`;
+        const description = t('metaDescription');
+        document.title = title;
+        // 整组 SEO 元信息随语言同步，结构对齐壁纸生成器 / 成就生成器
+        setMetaContent('meta[name="description"]', description);
+        setMetaContent('meta[name="keywords"]', t('metaKeywords'));
+        setMetaContent('meta[property="og:title"]', title);
+        setMetaContent('meta[property="og:description"]', description);
+        setMetaContent('meta[property="og:site_name"]', t('appTitle'));
+        setMetaContent('meta[property="og:locale"]', OG_LOCALES[language]);
+        setMetaContent('meta[name="twitter:title"]', title);
+        setMetaContent('meta[name="twitter:description"]', description);
+        const structured = document.getElementById('structuredData');
+        if (structured) {
+            try {
+                const data = JSON.parse(structured.textContent);
+                data.name = t('appTitle');
+                data.description = description;
+                structured.textContent = JSON.stringify(data);
+            } catch { /* JSON-LD 解析失败时保留静态内容 */ }
+        }
     }
 
     function updateLanguageMenu() {
@@ -408,7 +439,8 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
     else start();
 
-    window.i18n = {
+    // 其它模块按需 import，例如：import { t, onLanguageChange, ready } from '../../src/i18n/i18n.js'
+    export {
         t,
         bind,
         bindStaticText,
@@ -424,6 +456,3 @@
         updateLanguageMenu,
         ready
     };
-    // 经典脚本直接写 t(...) 即可，等价于参考项目的 import { t }
-    window.t = t;
-})();

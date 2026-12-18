@@ -1,41 +1,43 @@
 /**
  * 幼年图腾手持物品（平面物品版）
  * 方案 B：独立 held_item.png + 独立薄片几何 + 双 render controller。
- * 经典脚本，挂在全局作用域，供 skin-list / skin-export / totem-preview 调用。
+ * 供 skins/list、export/export、preview/totem-preview 等模块 import。
  */
 'use strict';
 
-const HAND_ITEM_DATA_URL = './src/data/hand-items.json?v=1';
-const HAND_ITEM_IMAGE_BASE = './src/images/hand-items/';
+import { currentLanguage } from '../../../src/i18n/i18n.js';
+
+export const HAND_ITEM_DATA_URL = './src/data/hand-items.json?v=1';
+export const HAND_ITEM_IMAGE_BASE = './src/images/hand-items/';
 // 文档约定：held_item.png 放 subpack 根目录，短名直接写文件名
-const HELD_ITEM_TEXTURE_NAME = 'held_item.png';
+export const HELD_ITEM_TEXTURE_NAME = 'held_item.png';
 
 // 物品名多语言：复用 mc-achievement-generator 的做法，直接读 Minecraft 官方语言文件，
 // 用 item.minecraft.<id> / block.minecraft.<id> 取本地化名称。
-const MC_LANGUAGE_FILES = {
+export const MC_LANGUAGE_FILES = {
     zh_hans: 'zh_cn', zh_meme: 'zh_cn', zh_hant: 'zh_tw', yue: 'zh_tw',
-    lzh: 'lzh', lzh_hans: 'lzh', ja: 'ja_jp', ja_cn: 'ja_jp',
+    lzh: 'lzh', lzh_hans: 'lzh', ja: 'ja_jp',
     ko: 'ko_kr', en_us: 'en_us', ru: 'ru_ru', id: 'id_id'
 };
-const MC_LANGUAGE_BASE = 'https://cdn.jsdmirror.com/gh/InventivetalentDev/minecraft-assets@1.21.11/assets/minecraft/lang/';
-const mcLanguageCache = new Map();
-let handItemLangData = {};
-let handItemLangPromise = null;
-let handItemLangCode = '';
+export const MC_LANGUAGE_BASE = 'https://cdn.jsdmirror.com/gh/InventivetalentDev/minecraft-assets@1.21.11/assets/minecraft/lang/';
+export const mcLanguageCache = new Map();
+export let handItemLangData = {};
+export let handItemLangPromise = null;
+export let handItemLangCode = '';
 // 语言请求序号：快速连续切语言时，先发出的旧请求可能后返回，
 // 用序号丢弃过期结果，避免旧语言数据覆盖新语言（对齐参考项目 languageTicket 做法）。
-let handItemLangTicket = 0;
+export let handItemLangTicket = 0;
 
 /** 特殊项 */
-const HAND_ITEM_NONE = Object.freeze({ id: 'none', name: '无物品', source: 'none', flat: true });
+export const HAND_ITEM_NONE = Object.freeze({ id: 'none', name: '无物品', source: 'none', flat: true });
 // 默认手持物品：不死图腾（新导入的皮肤默认握着图腾）
-const DEFAULT_HAND_ITEM = Object.freeze({ id: 'totem_of_undying', source: 'vanilla', data: null });
+export const DEFAULT_HAND_ITEM = Object.freeze({ id: 'totem_of_undying', source: 'vanilla', data: null });
 
-let handItemsPromise = null;
-const handItemImageCache = new Map();
+export let handItemsPromise = null;
+export const handItemImageCache = new Map();
 
 /** 仅 baby 模式调用：加载全物品列表（id / 英文名 / 分类） */
-const loadHandItems = () => {
+export const loadHandItems = () => {
     if (!handItemsPromise) {
         handItemsPromise = fetch(HAND_ITEM_DATA_URL)
             .then((response) => {
@@ -56,7 +58,7 @@ const loadHandItems = () => {
 };
 
 /** 加载指定语言的 MC 官方语言文件，文言简体按文言语言文件逐字转简体 */
-const loadMinecraftLanguageData = (code) => {
+export const loadMinecraftLanguageData = (code) => {
     const file = MC_LANGUAGE_FILES[code] || 'en_us';
     if (!mcLanguageCache.has(file)) {
         mcLanguageCache.set(file, fetch(MC_LANGUAGE_BASE + file + '.json')
@@ -74,8 +76,8 @@ const loadMinecraftLanguageData = (code) => {
 };
 
 /** 确保物品语言数据与当前界面语言一致 */
-const ensureHandItemLanguage = () => {
-    const code = window.i18n ? i18n.currentLanguage() : 'zh_hans';
+export const ensureHandItemLanguage = () => {
+    const code = currentLanguage();
     if (!handItemLangPromise || handItemLangCode !== code) {
         handItemLangCode = code;
         const ticket = ++handItemLangTicket;
@@ -89,7 +91,7 @@ const ensureHandItemLanguage = () => {
 };
 
 /** 物品显示名：MC 官方语言文件优先，回退英文名 / id */
-const handItemLabel = (item) => {
+export const handItemLabel = (item) => {
     if (!item) return '';
     const data = handItemLangData;
     return data['item.minecraft.' + item.id]
@@ -98,11 +100,11 @@ const handItemLabel = (item) => {
 };
 
 /** 搜索：id / 英文名 / 本地化名 / 分类，大小写不敏感 */
-const searchHandItems = (query) => {
-    const code = window.i18n ? i18n.currentLanguage() : 'zh_hans';
+export const searchHandItems = (query) => {
+    const code = currentLanguage();
     return Promise.all([loadHandItems(), ensureHandItemLanguage()]).then(([items]) => {
         // 加载期间语言又变了：丢弃这份结果，按新语言重新搜索（序号机制在 ensure 内部保证数据不串）
-        if ((window.i18n ? i18n.currentLanguage() : 'zh_hans') !== code) return searchHandItems(query);
+        if (currentLanguage() !== code) return searchHandItems(query);
         const keyword = String(query || '').trim().toLowerCase();
         if (!keyword) return items;
         return items.filter((item) =>
@@ -115,7 +117,7 @@ const searchHandItems = (query) => {
 };
 
 /** 加载内置 32px 物品图标 <img>，失败返回 null */
-const loadHandItemImage = (id) => {
+export const loadHandItemImage = (id) => {
     if (!id || id === 'none') return Promise.resolve(null);
     if (handItemImageCache.has(id)) return handItemImageCache.get(id);
     const promise = new Promise((resolve) => {
@@ -129,7 +131,7 @@ const loadHandItemImage = (id) => {
 };
 
 /** dataURL / base64 → <img> */
-const loadHandItemDataUrl = (source) => new Promise((resolve, reject) => {
+export const loadHandItemDataUrl = (source) => new Promise((resolve, reject) => {
     if (!source) { resolve(null); return; }
     const image = new Image();
     image.onload = () => resolve(image);
@@ -138,7 +140,7 @@ const loadHandItemDataUrl = (source) => new Promise((resolve, reject) => {
 });
 
 /** 归一化自定义图片：解码并缩小到 32×32，返回 base64（不含前缀） */
-const normalizeCustomHandItemFile = (file) => new Promise((resolve, reject) => {
+export const normalizeCustomHandItemFile = (file) => new Promise((resolve, reject) => {
     if (!file || !/^image\//.test(file.type)) { reject(new Error('not an image')); return; }
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('read failed'));
@@ -162,7 +164,7 @@ const normalizeCustomHandItemFile = (file) => new Promise((resolve, reject) => {
 });
 
 /** 取皮肤当前手持物品对应的图标 Image（内置 id / 自定义 data / none） */
-const resolveHandItemImage = (handItem) => {
+export const resolveHandItemImage = (handItem) => {
     if (!handItem || handItem.id === 'none') return Promise.resolve(null);
     if (handItem.id === 'custom' && handItem.data) {
         return loadHandItemDataUrl(handItem.data).catch(() => null);
@@ -176,7 +178,7 @@ const resolveHandItemImage = (handItem) => {
  * @param {HTMLImageElement|null} itemImage 物品图标
  * @returns {string} base64（不含 data: 前缀）
  */
-const buildHeldItemTexture = (itemImage) => {
+export const buildHeldItemTexture = (itemImage) => {
     const size = 32;
     const canvas = document.createElement('canvas');
     canvas.width = size * 2;
@@ -195,7 +197,7 @@ const buildHeldItemTexture = (itemImage) => {
 };
 
 /** 全透明 held_item.png（none 用） */
-const makeTransparentHeldItemTexture = () => {
+export const makeTransparentHeldItemTexture = () => {
     const canvas = document.createElement('canvas');
     canvas.width = 64;
     canvas.height = 32;
@@ -203,7 +205,7 @@ const makeTransparentHeldItemTexture = () => {
 };
 
 /** 深拷贝 JSON */
-const cloneJson = (value) => JSON.parse(JSON.stringify(value));
+export const cloneJson = (value) => JSON.parse(JSON.stringify(value));
 
 // ---------- 方案 B：独立物品薄片几何 + 双 render controller ----------
 
@@ -216,10 +218,10 @@ const cloneJson = (value) => JSON.parse(JSON.stringify(value));
  * 否则物品拿不到图腾的 [0,-1.5,-4.8] 位移、[90,0,180] 旋转、scale 0.4，
  * 就会出现在身体前方且异常巨大（Blockbench 里把两者放同一模型空间看却正常）。
  */
-const HELD_ITEM_GEOMETRY_RIGHT = 'geometry.asa_held_item_flat_right';
-const HELD_ITEM_GEOMETRY_LEFT = 'geometry.asa_held_item_flat_left';
-const HELD_ITEM_RC_RIGHT = 'controller.render.held_item_right';
-const HELD_ITEM_RC_LEFT = 'controller.render.held_item_left';
+export const HELD_ITEM_GEOMETRY_RIGHT = 'geometry.asa_held_item_flat_right';
+export const HELD_ITEM_GEOMETRY_LEFT = 'geometry.asa_held_item_flat_left';
+export const HELD_ITEM_RC_RIGHT = 'controller.render.held_item_right';
+export const HELD_ITEM_RC_LEFT = 'controller.render.held_item_left';
 
 /**
  * 生成平面物品几何：参照原版 geometry.item_sprite 的零厚度平面物品做法。
@@ -228,7 +230,7 @@ const HELD_ITEM_RC_LEFT = 'controller.render.held_item_left';
  * - 不列 east/west/up/down，避免侧面填充色块造成方形轮廓。
  * - 左右各一份，骨骼名与图腾根骨骼一致，pivot 也与图腾一致 [0,7,0]。
  */
-const buildHeldItemGeometry = () => {
+export const buildHeldItemGeometry = () => {
     const front = { uv: [0, 0], uv_size: [32, 32] };
     const back = { uv: [32, 0], uv_size: [32, 32] };
     const makeGeometry = (boneName, identifier) => ({
@@ -263,7 +265,7 @@ const buildHeldItemGeometry = () => {
  * 注入 attachable：新增 held_item 贴图、geometry 映射，以及与图腾一致的
  * 左右手物品 controller 触发条件。
  */
-const injectHeldItemAttachable = (attachableText) => {
+export const injectHeldItemAttachable = (attachableText) => {
     const json = cloneJson(JSON.parse(attachableText));
     const description = json['minecraft:attachable'].description;
     description.textures.held_item = HELD_ITEM_TEXTURE_NAME;
@@ -283,7 +285,7 @@ const injectHeldItemAttachable = (attachableText) => {
 };
 
 /** 注入 render controller：新增左右手物品 controller，各自用 held_item 贴图 */
-const injectHeldItemRenderControllers = (renderControllerText) => {
+export const injectHeldItemRenderControllers = (renderControllerText) => {
     const json = cloneJson(JSON.parse(renderControllerText));
     const controllers = json.render_controllers || {};
     const makeController = (geometry) => ({

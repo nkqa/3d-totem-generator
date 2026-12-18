@@ -1,6 +1,6 @@
 /* 界面字体：fusion-pixel 像素字体，按当前界面语言的区域字形切换。
    html[data-font-lang] 由 src/i18n/i18n.js 在语言初始化与切换时写入：
-   ja / ja_cn（伪中国语）→ ja 字形；zh_hant / yue / lzh → zh_hant 字形；
+   ja → ja 字形；zh_hant / yue / lzh → zh_hant 字形；
    ko → 简体字形 + 系统韩文字体；zh_hans 与列表外的语言 → zh_hans 字形（简体兜底）。
    字体文件与映射与 mc-skin-wallpapers-creator/static/css/fonts.css 保持一致。 */
 
@@ -42,7 +42,7 @@
 :root {
   --fusion-pixel-font: 'FusionPixelHans', 'FusionFallbackHans', system-ui, "Microsoft YaHei", sans-serif;
 }
-:root[data-font-lang="ja"], :root[data-font-lang="ja_cn"] {
+:root[data-font-lang="ja"] {
   --fusion-pixel-font: 'FusionPixelJA', 'FusionFallbackJA', system-ui, "Microsoft YaHei", sans-serif;
 }
 :root[data-font-lang="zh_hant"], :root[data-font-lang="yue"], :root[data-font-lang="lzh"] {
