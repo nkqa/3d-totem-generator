@@ -1,0 +1,28 @@
+# 测试相关文件（禁止提交）
+/tests/
+/test/
+/__tests__/
+*.test.*
+*.spec.*
+playwright.config.*
+cypress.config.*
+test-results/
+playwright-report/
+coverage/
+
+# 内部开发文档与参考文件（线上用不到）
+/docs/
+
+# 本地临时与打包产物
+.trae/
+.trae-html-share-packages/
+.screenshots/
+*.7z
+*.zip
+*.rar
+*.bak
+*.orig
+*.log
+node_modules/
+.DS_Store
+Thumbs.db
