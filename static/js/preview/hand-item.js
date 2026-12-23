@@ -20,6 +20,10 @@ export const MC_LANGUAGE_FILES = {
     ko: 'ko_kr', en_us: 'en_us', ru: 'ru_ru', id: 'id_id'
 };
 export const MC_LANGUAGE_BASE = 'https://cdn.jsdmirror.com/gh/InventivetalentDev/minecraft-assets@1.21.11/assets/minecraft/lang/';
+// 梗体中文物品名对接 Teahouse-Studios/mcwzh-meme-resourcepack（CC BY-SA 4.0），
+// 按 commit 固定版本；叠加 lang_sfw 模块（适合公开场合的替换），加载失败时回退原版 zh_cn
+export const MC_MEME_LANGUAGE_URL = 'https://cdn.jsdmirror.com/gh/Teahouse-Studios/mcwzh-meme-resourcepack@5364f1ed1cf4c8c584862fa8a9641f1000463867/modules/meme_resourcepack/assets/minecraft/lang/zh_meme.json';
+export const MC_MEME_SFW_URL = 'https://cdn.jsdmirror.com/gh/Teahouse-Studios/mcwzh-meme-resourcepack@5364f1ed1cf4c8c584862fa8a9641f1000463867/modules/lang_sfw/add.json';
 export const mcLanguageCache = new Map();
 export let handItemLangData = {};
 export let handItemLangPromise = null;
@@ -60,12 +64,21 @@ export const loadHandItems = () => {
 /** 加载指定语言的 MC 官方语言文件，文言简体按文言语言文件逐字转简体 */
 export const loadMinecraftLanguageData = (code) => {
     const file = MC_LANGUAGE_FILES[code] || 'en_us';
-    if (!mcLanguageCache.has(file)) {
-        mcLanguageCache.set(file, fetch(MC_LANGUAGE_BASE + file + '.json')
-            .then((response) => (response.ok ? response.json() : {}))
-            .catch(() => ({})));
+    // 梗体中文与简体中文共用 zh_cn 作为回退，但缓存键要独立，避免互相覆盖
+    const cacheKey = code === 'zh_meme' ? 'zh_meme' : file;
+    if (!mcLanguageCache.has(cacheKey)) {
+        const request = code === 'zh_meme'
+            ? Promise.all([
+                fetch(MC_MEME_LANGUAGE_URL).then((response) => (response.ok ? response.json() : Promise.reject())),
+                fetch(MC_MEME_SFW_URL).then((response) => (response.ok ? response.json() : {})).catch(() => ({})),
+            ]).then(([meme, sfw]) => Object.assign({}, meme, sfw))
+                .catch(() => fetch(MC_LANGUAGE_BASE + 'zh_cn.json')
+                    .then((response) => (response.ok ? response.json() : {})))
+            : fetch(MC_LANGUAGE_BASE + file + '.json')
+                .then((response) => (response.ok ? response.json() : {}));
+        mcLanguageCache.set(cacheKey, request.catch(() => ({})));
     }
-    return mcLanguageCache.get(file).then((data) => {
+    return mcLanguageCache.get(cacheKey).then((data) => {
         if (code !== 'lzh_hans' || typeof toSimplified !== 'function') return data;
         const simplified = {};
         Object.keys(data).forEach((key) => {
